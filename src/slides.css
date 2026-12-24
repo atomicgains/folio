@@ -1,0 +1,159 @@
+.slidesDesk {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--fg);
+}
+.slideHeader {
+  height: 62px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+}
+.slideLogo,
+.slideButton {
+  border: none;
+  background: transparent;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  padding: 8px;
+  gap: 7px;
+  font-weight: 570;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.slideLogo {
+  padding: 3px;
+}
+.slideButton:hover,
+.slideLogo:hover {
+  background: var(--hover);
+}
+.slideButton.present {
+  background: var(--chip);
+  color: var(--accent);
+  padding-inline: 12px;
+}
+.slideButton.saveDeck {
+  background: #106552;
+  color: white;
+  padding-inline: 15px;
+}
+.slideButton.saveDeck:hover {
+  background: #0c5040;
+}
+.slideName {
+  min-width: 85px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 10px;
+}
+.slideName > * {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.slideName strong {
+  font-size: 14px;
+}
+.slideName small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.slideSurface {
+  min-height: 0;
+  flex: 1;
+  position: relative;
+  isolation: isolate;
+}
+.slideSurface > .pptx-default {
+  height: 100%;
+}
+@media (max-width: 1120px) {
+  .slideHeader {
+    gap: 2px;
+    padding: 0 9px;
+  }
+  .slideButton:not(.saveDeck):not(.present) span {
+    display: none;
+  }
+  .slideButton {
+    padding: 7px;
+  }
+}
+@media (max-width: 840px) {
+  .slideButton span {
+    display: none;
+  }
+  .slideName {
+    margin: 0 3px;
+  }
+  .slideButton.present,
+  .slideButton.saveDeck {
+    padding-inline: 9px;
+  }
+}
+
+/* Keep local paths and save notifications off the projected slide. */
+body:has(.pptx-show) .toast {
+  display: none;
+}
+
+.deckTools select,
+.deckTools input[type='number'] {
+  display: block;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--fg);
+  border-radius: 6px;
+  min-width: 60px;
+  width: 100%;
+  font-size: 14px;
+}
+.deckTools input[type='checkbox'] {
+  accent-color: var(--accent);
+}
+.deckTools .actions {
+  justify-content: flex-start;
+  margin-top: 10px;
+}
+.deckTools .actions select {
+  width: auto;
+  flex: 1;
+}
+.deckTools h3 {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.effectGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 12px 0;
+}
+.effectGrid label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+}
+@media (max-width: 900px) {
+  .slideHeader {
+    gap: 0;
+  }
+  .slideButton {
+    padding: 5px;
+  }
+  .slideName {
+    margin: 0 4px;
+  }
+}

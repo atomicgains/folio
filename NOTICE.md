@@ -1,0 +1,11 @@
+# Third-party components
+
+The ISC licence covers Folio's own code. Third-party components keep their respective licences. A distribution must retain their notices and applicable source or redistribution terms.
+
+- [EigenPal DOCX Editor](https://github.com/eigenpal/docx-editor) and [PPTX Editor](https://github.com/eigenpal/pptx-editor) provide the open-source React adapters and Office engines. Folio does not use the Pro editing, collaboration or PDF conversion packages. Their notices include ECMA geometry, font and text-shaping terms.
+- [EmbedPDF](https://github.com/embedpdf/embed-pdf-viewer) supplies the PDF viewer, PDFium runtime, worker, local font assets and stamp libraries. The bundled viewer is modified at build time to send the stamp store through Folio's encrypted native bridge. No CloudPDF server is included.
+- React, Lucide, nspell, the English dictionaries, HarfBuzz and supporting packages are listed with the licence texts shipped by their packages. Fonts and dictionaries have their own terms. No Windows or Mac system fonts are redistributed by Folio.
+- The Windows build includes Microsoft WebView2 SDK components and their notices. It uses an installed WebView2 runtime.
+- Mac distributions include Electron and Chromium. See the Electron licence and Chromium notices under Folio.app/Contents/Resources.
+
+The renderer and Windows bundle include a generated notices file, accessible through **Settings → View third-party notices**. The build collects package notices from the locked dependency tree and the applicable SDK. The source archive excludes dependency directories. Check licence changes on each dependency update, including embedded third-party files. The project does not claim affiliation with Microsoft, Apple or Adobe.

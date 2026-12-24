@@ -1,0 +1,47 @@
+# How Folio works
+
+## Follow a file through the code
+
+1. The desktop host receives an OS file-open request or shows a native picker. The Windows entry point is **Boot.Main** in `src/Desktop.cs`. On Mac, **create** and **load** in `mac/main.cjs` handle Finder events queued before the runtime is ready.
+2. The host checks the extension, header, document size and Office package directory. The host keeps the current path and a SHA-256 baseline. Paths from Recent and Saved copies must be on the list offered to this window.
+3. The top-level renderer signals **ready**. The host sends **home** or **doc**. Document bytes cross the host boundary as base64. The renderer decodes them into a Uint8Array once. Each window has one editor and one owning host session.
+4. `src/main.jsx` mounts Home or dynamically loads the selected editor. The browser cannot call general-purpose filesystem functions. Both native implementations use the same message names in `src/bridge.js`. WebView2 supplies the Windows port. On Mac, `mac/preload.cjs` forwards only structured requests and replies through a context-isolated bridge.
+5. The document engine owns the content, selection and undo history. React owns the toolbar, dialogs and small status fields. Each content change increments a revision number. Selection and zoom changes should leave the document clean.
+6. Saving captures the revision and serializes the document. The host chooses the destination, checks the previous content, makes a version copy when replacing different content and stages a write beside the destination. A save acknowledgement clears the dirty flag only when its revision is still current. A queued close waits for that acknowledgement.
+
+## Message contract
+
+| Direction | Message | Meaning |
+| --- | --- | --- |
+| UI to host | ready, open, openPdf, new, recent, home | Start or choose a document. New uses a fixed template key. |
+| Host to UI | home, doc | Recent paths and copies, or one checked file with its type, name and initial state. |
+| UI to host | changed, draft | Record a revision or send its recovery snapshot. |
+| UI to host | saveStart, save, failed | Begin a save, submit bytes and an As flag, or release the pending operation. |
+| Host to UI | saveNow, saved, cancel, drafted | Request a save before close or report the outcome. |
+| UI to host | pdf, txt, image | Export through an explicit destination picker. |
+| Both | marks, marksResult | Store, remove or list encrypted signature libraries. Responses use a random request token. |
+| Host to UI | printDone, toast, shortcut | Restore print layout, notify the user or handle a native Mac menu command. |
+
+## Where to make changes
+
+| Feature | Source | Check after changing it |
+| --- | --- | --- |
+| Home, recent files, settings | `src/Home.jsx`, `src/folio.css` | Test empty, populated and recovery states on a small screen. |
+| Word editing | `src/Editor.jsx`, `wordFonts.js`, `Find.jsx`, `Spelling.jsx` | Save and reopen styled text, an image and a table. Check pagination. |
+| PDF | `src/PdfEditor.jsx`, `src/pdf.css` | Fill a form, place a dummy mark, replace text, save, close and reopen. |
+| Slides | `src/Slides.jsx`, `src/slides.css` | Test an imported deck and a new deck. Check notes, duplicate slide, charts, slideshow, PNG and PDF. |
+| Templates and icons | `src/assets.py`, `tools/templates.cjs` | Generate the assets and run npm test. Keep slide shape IDs unique. |
+| Native host policy | `src/Desktop.cs`, `mac/main.cjs`, `mac/storage.cjs` | Mirror format and file-policy changes across hosts. Test disk conflicts and canceled saves. |
+| Packaging | `build.cjs`, `Rebuild.ps1`, `tools/package_mac.py`, `tools/seal.mjs` | Inspect notices, bundle size and generated resource lists. Verify both CPU targets. |
+
+A new document type needs a matching host filter, format check, OS file association, serializer, recovery path, React route and integration fixture. Keep picker confirmation and file writes inside the native host.
+
+## Performance and fidelity
+
+Home references 254,961 bytes of production JavaScript in this build. The previous Windows build loaded a 7,732,671-byte main script. These are local, uncompressed JavaScript bytes before opening a document. They measure loading work, not startup time or total memory. The build checks the static import graph and flags Home above 600,000 bytes.
+
+Editor JavaScript, separate editor styles, spelling dictionaries and the PDF worker load on demand. Both Office engines use a byte-identical HarfBuzz module. The build verifies equality before sharing it. An idle dirty editor writes a recovery snapshot about every 15 seconds only when the revision changes. Large files still incur memory costs for base64, editor state and temporary exports. File checks and some writes are synchronous.
+
+Word printing clones rendered pages at normal zoom and restores the original view. Slides are rasterized in order with a pixel budget, sized from Office units at 9,525 EMU per CSS pixel. Printing cleans up object URLs. PDF edits use incremental output when possible. Applying a redaction or replacing text forces a rewrite. This cannot remove data already stored in earlier backups.
+
+The PDF build redirects the component's default stamp store to Folio's encrypted library. The build stops unless exactly one expected integration point matches. Keep the PDF version pinned until the signature tests and licence checks pass again.

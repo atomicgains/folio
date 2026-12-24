@@ -1,0 +1,24 @@
+name: Bug report
+description: Report a repeatable problem using a synthetic file
+body:
+  - type: markdown
+    attributes:
+      value: Please keep signatures, personal documents, paths and private screenshots out of public reports. Read SECURITY.md for sensitive reports.
+  - type: input
+    id: version
+    attributes:
+      label: Folio version, operating system and processor
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce with a sample document
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual results
+    validations:
+      required: true

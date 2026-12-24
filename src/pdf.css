@@ -1,0 +1,251 @@
+.rail .browse {
+  margin-bottom: 7px;
+}
+.rail .pdfShortcut {
+  margin-bottom: 23px;
+  border: 1px solid #b6e1d04a;
+  color: #f2fff9;
+  background: #ffffff08;
+}
+.rail .pdfShortcut:hover {
+  background: #ffffff1d;
+}
+.docIcon.pdfIcon {
+  background: #fbe9e4;
+  color: #a24630;
+  font-size: 11px;
+  font-weight: 750;
+}
+.pdfDesk {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--fg);
+}
+.pdfTop {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 16px 10px 14px;
+  border-bottom: 1px solid var(--line);
+  min-height: 64px;
+  user-select: none;
+}
+.pdfTop button {
+  background: none;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  border: 0;
+  padding: 0;
+  min-width: 34px;
+  height: 36px;
+  gap: 7px;
+  border-radius: 8px;
+  font:
+    550 13px 'Segoe UI',
+    sans-serif;
+}
+.pdfTop button:hover:not(:disabled) {
+  color: var(--accent);
+  background: var(--hover);
+}
+.pdfTop .pdfLogo {
+  margin-right: 7px;
+  min-width: 36px;
+}
+.pdfTop button:has(span) {
+  padding: 0 10px;
+  white-space: nowrap;
+}
+.pdfName {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 3px;
+  min-width: 85px;
+  padding-right: 10px;
+}
+.pdfName strong,
+.pdfName small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pdfName strong {
+  font-weight: 600;
+  font-size: 14px;
+}
+.pdfName small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.pdfTop .sign {
+  color: var(--accent);
+  background: var(--chip);
+  font-weight: 650;
+}
+.pdfTop .saveAs {
+  border: 1px solid var(--line);
+  margin: 0 3px 0 6px;
+}
+.pdfTop .savePdf {
+  background: #106552;
+  color: white;
+  min-width: 88px;
+}
+.pdfTop .savePdf:hover:not(:disabled) {
+  color: white;
+  background: #0b4f40;
+}
+.pdfWork {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  background: var(--shade);
+}
+.pdfWork embedpdf-viewer {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pdfDesk .dialog {
+  width: 525px;
+}
+.pdfGuide h3 {
+  font-size: 14px;
+  margin: 14px 0 5px;
+}
+.pdfGuide p,
+.pdfReplace p {
+  margin: 6px 0 12px;
+  line-height: 1.55;
+  font-size: 13px;
+}
+.pdfPrivacy,
+.pdfWarning {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent);
+  background: var(--chip);
+  padding: 13px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.pdfWarning {
+  background: #fff4dc;
+  color: #765525;
+  margin: 18px 0 14px;
+}
+.pdfReplace blockquote {
+  padding: 12px;
+  background: var(--shade);
+  border-left: 3px solid var(--accent);
+  margin: 0 0 15px;
+  overflow-wrap: anywhere;
+}
+.pdfReplace label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 530;
+}
+.pdfOptions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 14px;
+}
+.pdfOptions label:first-child {
+  flex: 1;
+}
+.pdfReplace input,
+.pdfOptions select {
+  height: 36px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font:
+    400 14px 'Segoe UI',
+    sans-serif;
+}
+.pdfReplace input[type='color'] {
+  padding: 3px;
+  width: 100%;
+}
+.pdfReplace [role='alert'] {
+  color: #c55a44;
+  font-weight: 600;
+}
+.pdfReplace .actions:last-child {
+  justify-content: flex-end;
+  margin-bottom: 0;
+}
+.pdfFault {
+  position: absolute;
+  inset: 40% 25% auto;
+  display: grid;
+  gap: 20px;
+  text-align: center;
+}
+@media (max-width: 1100px) {
+  .pdfTop {
+    padding-inline: 9px;
+    gap: 2px;
+  }
+  .pdfTop .divide {
+    margin: 0 3px;
+  }
+  .pdfTop button:has(span) {
+    padding: 0 7px;
+  }
+}
+@media (max-width: 965px) {
+  .pdfTop .pdfAction:not(.sign, .savePdf) span {
+    display: none;
+  }
+  .pdfTop .saveAs {
+    margin-left: 0;
+  }
+  .pdfTop .pdfAction {
+    min-width: 32px;
+  }
+  .pdfTop .savePdf {
+    min-width: 76px;
+  }
+}
+@media (max-width: 720px) {
+  .pdfTop .divide,
+  .pdfTop .pdfLogo,
+  .pdfTop .pdfAction span {
+    display: none;
+  }
+  .pdfTop .savePdf {
+    min-width: 34px;
+  }
+}
+@media (max-height: 635px) {
+  .rail .pdfShortcut {
+    margin-bottom: 9px;
+    min-height: 36px;
+  }
+  .rail .defaults {
+    margin-top: 8px;
+    padding: 9px;
+  }
+  .rail .defaults small {
+    display: none;
+  }
+  .rail .defaults span {
+    margin: 0;
+  }
+  .rail .brand {
+    margin-bottom: 12px;
+  }
+}
