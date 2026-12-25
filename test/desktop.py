@@ -69,7 +69,7 @@ def main():
     if args.electron:
         out = ROOT / "MacTest"
         for case, marker in [("blank","BLANK AND CHART OK"),("slides","PRESENT OK"),
-                             ("reopen","DECK REOPEN OK"),("pdf","PDFTEST saved {"),
+                             ("reopen","DECK REOPEN OK"),("advanced","ADVANCED PDF READY AND EXPORTED"),("pdf","PDFTEST saved {"),
                              ("signed","PDFTEST REOPEN OK"),("word","PDF done")]:
             run([args.electron.resolve(), ROOT / "MacQA", case],out/"test.log",marker)
     else:

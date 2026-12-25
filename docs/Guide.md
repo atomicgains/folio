@@ -1,8 +1,8 @@
-# Folio 3.1 user guide
+# Folio 3.2 user guide
 
 ## Get started
 
-**Windows.** Run the Folio executable from a permanent folder. The GitHub download is named `Folio-3.1-Windows-x64.exe`. Windows x64 needs the Edge WebView2 Runtime and .NET Framework 4.8. A local build may show an unknown-publisher warning. Check its origin and checksum first. If Folio is already installed, launch it from Start. Close earlier versions after saving your work.
+**Windows.** Run the Folio executable from a permanent folder. The GitHub download is named `Folio-3.2-Windows-x64.exe`. Windows x64 needs the Edge WebView2 Runtime and .NET Framework 4.8. A local build may show an unknown-publisher warning. Check its origin and checksum first. If Folio is already installed, launch it from Start. Close earlier versions after saving your work.
 
 **Mac.** In the Apple menu choose About This Mac. Choose the Apple silicon ZIP for an Apple chip such as M1 or later, or the Intel ZIP for an Intel processor. Transfer the ZIP intact to the Mac. Double-click the ZIP in Finder and drag Folio.app to Applications. Open it from Applications. macOS 13 or newer is required.
 
@@ -11,7 +11,7 @@ The Mac build is ad hoc signed and has no Apple notarization. macOS may block th
 ## iPhone and Android
 
 1. Open [Folio Mobile](https://atomicgains.github.io/folio-docx-pdf-pptx-reader-editor/) online. Use Safari’s **Share → Add to Home Screen** on iPhone. In Chrome on Android choose **Add to Home screen** or **Install app**.
-2. Launch the installed icon online and wait for **Offline ready**. Installation needs approximately 48 MiB of app assets plus space for documents. Browser storage may be reclaimed. Reconnect if the status changes.
+2. Launch the installed icon online and wait for **Offline ready**. Installation needs approximately 99 MiB of app assets plus space for documents. Browser storage may be reclaimed. Reconnect if the status changes.
 3. Tap **Open a file**, select a downloaded DOCX, PPTX or PDF up to 24 MiB, or start from a template. Swipe toolbars horizontally to see more controls. The keyboard button opens a native text area for inserting document text or editing speaker notes. Tap **Apply text** to commit.
 4. Tap **Save**, then **Download a copy** or **Share or save to Files** when available. The file you originally selected stays unchanged. Keep an exported copy outside Folio. Browser storage and recovery drafts can disappear when site data is cleared or storage is low. Remove individual working copies from the home screen.
 
@@ -60,7 +60,11 @@ Saved marks stay on this machine, encrypted through Windows Data Protection or t
 
 Click a field to fill an interactive form. Use Add text for a scanned or flat form. Select one word or a single line and choose Replace text to remove the old content in that rectangle and fit a replacement. This clears PDF undo history and can affect nearby artwork. Simple backgrounds and standard Latin text work best. Paragraphs do not reflow.
 
-Choose **Tools** or press Ctrl+K on Windows or ⌘K on Mac. Combine PDFs, split at page boundaries, extract ranges, export a PNG or edit properties. **Recognize text** reads one scanned English page offline. Review the result and download a searchable page or a corrected text file. Exports may lose password protection and interactive features. See [PDF tools and limits](PDF-tools.md).
+Choose **Tools** or press Ctrl+K on Windows or ⌘K on Mac. Combine PDFs, split at page boundaries, extract ranges, export a PNG or edit properties.
+
+**Advanced PDF** opens the current PDF, including edits, in a separate local PdfCraft workspace. Use it for layered files, attachments, document inspection, bookmarks, protection, detailed OCR review, multiple tabs and other advanced tools. On smaller screens use landscape and scroll the workspace. Use **File → Save** inside the workspace and then **Download PDF** in the Folio bar. Confirm the copy has been saved before choosing **Back to Folio**. Your regular Folio document stays open separately. Advanced edits are not included in its recovery draft.
+
+**Recognize text** reads English scans offline. Enter page numbers or ranges, choose **All pages**, select several PDFs or choose a desktop folder. Use the cleanup and rotation options to prepare scans. Save the searchable PDF or ZIP. Check the recognized text and download a corrected text file if needed. Exported images and searchable copies lose interactive elements and may lose password protection. See [PDF tools and limits](PDF-tools.md).
 
 Annotate, draw, add stamps or insert images from the toolbar. Use Pages for page insertion, merging, rotation, duplication, extraction, reordering and deletion. Apply redactions before saving a separate copy and checking the result. Backups can contain the original sensitive information.
 

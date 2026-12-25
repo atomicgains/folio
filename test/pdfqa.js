@@ -36,6 +36,44 @@ export async function pdfRun(m) {
     )
     await shot('pdfWindow')
     if (!v) throw Error('PDF viewer did not open')
+    if (m.name.startsWith('Interaction test') || m.name.startsWith('Advanced check')) {
+      document.querySelector('.pdfTop [aria-label^="PDF tools"]').click()
+      await wait(200)
+      document.querySelector('.toolResults button').click()
+      const frame = () => document.querySelector('.advancedPdf iframe')
+      for (let n = 0; n < 130 && (!frame() || document.querySelector('.advWait')); n++) await wait(120)
+      const canvas = frame()?.contentDocument?.querySelector('#pdfcraft')
+      if (!canvas || document.querySelector('.advWait'))
+        throw Error('Advanced PDF did not load. ' + document.querySelector('.advWait')?.innerText)
+      for (let i = 0; i < 12 && !document.querySelector('.advBar .primary'); i++) {
+        await wait(550)
+        canvas.focus()
+        const macOS = navigator.platform.startsWith('Mac')
+        for (const type of ['keydown', 'keyup'])
+          canvas.dispatchEvent(
+            new (frame().contentWindow.KeyboardEvent)(type, {
+              bubbles: true,
+              cancelable: true,
+              key: 's',
+              code: 'KeyS',
+              ctrlKey: !macOS,
+              metaKey: macOS,
+            })
+          )
+      }
+      if (!document.querySelector('.advBar .primary'))
+        throw Error('Advanced PDF save event unavailable.')
+      await shot('advanced')
+      document.querySelector('.advBar .secondary').click()
+      await wait(200)
+      document.querySelector('.advancedPdf .dialog .secondary').click()
+      await wait(400)
+      log('ADVANCED PDF READY AND EXPORTED')
+      if (m.name.startsWith('Advanced check')) {
+        send('finish')
+        return
+      }
+    }
     const doc = v.documents,
       form = v.get('form'),
       a = v.get('annotation'),

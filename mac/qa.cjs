@@ -7,11 +7,13 @@ exports.start = ({ app, root, create, log }) => {
       slides: path.join(dir, 'assets', 'pitch.pptx'),
       reopen: path.join(root, 'Edited slides.pptx'),
       pdf: path.join(dir, 'PDF sample – review.pdf'),
+      advanced: path.join(root, 'Advanced check.pdf'),
       signed: path.join(root, 'Edited sample.pdf'),
       word: path.join(root, 'Field notes – test.docx'),
     }
   const id = process.argv.at(-1)
   if (id === 'word') fs.copyFileSync(path.join(dir, 'Field notes – test.docx'), cases.word)
+  if (id === 'advanced') fs.copyFileSync(cases.pdf, cases.advanced)
   log('Starting ' + id)
   setTimeout(() => {
     log('TIMEOUT')

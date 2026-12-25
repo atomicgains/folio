@@ -1,5 +1,12 @@
 # Changes
 
+## 3.2.0 beta 1
+
+- Embedded the offline PdfCraft workbench with an explicit copy and download flow.
+- Added OCR for page ranges, multiple PDFs and desktop folders, with cleanup, rotation and cancellation.
+- Added local PDF commands, with tests for protected output paths and duplicate form names.
+- Tested preservation of a layered form with nested bookmarks, named destinations, links and an attachment in the advanced workflow.
+
 ## 3.1.0 beta 1
 
 - Added an installable mobile web app, local recovery, phone file export and offline tests.

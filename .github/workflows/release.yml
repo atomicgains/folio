@@ -33,10 +33,10 @@ jobs:
           set -euo pipefail
           mkdir release
           gh run download "$RUN" -n Folio-windows-latest -n Folio-macos-15-intel -n Folio-mobile --dir packages
-          cp "packages/Folio-windows-latest/Folio 3.1.exe" release/Folio-3.1-Windows-x64.exe
-          cp "packages/Folio-macos-15-intel/Folio 3.1 - Mac Apple silicon.zip" release/Folio-3.1-macOS-Apple-Silicon.zip
-          cp "packages/Folio-macos-15-intel/Folio 3.1 - Mac Intel.zip" release/Folio-3.1-macOS-Intel.zip
-          cp "packages/Folio-mobile/Folio-3.1-Mobile.zip" release/
+          cp "packages/Folio-windows-latest/Folio 3.2.exe" release/Folio-3.2-Windows-x64.exe
+          cp "packages/Folio-macos-15-intel/Folio 3.2 - Mac Apple silicon.zip" release/Folio-3.2-macOS-Apple-Silicon.zip
+          cp "packages/Folio-macos-15-intel/Folio 3.2 - Mac Intel.zip" release/Folio-3.2-macOS-Intel.zip
+          cp "packages/Folio-mobile/Folio-3.2-Mobile.zip" release/
           cd release
           for file in *.zip; do unzip -tq "$file"; done
           sha256sum *.exe *.zip > SHA256SUMS.txt
@@ -47,6 +47,6 @@ jobs:
           gh api "repos/$GH_REPO/commits/main" --jq .sha | grep -Fx "$GITHUB_SHA"
           gh api "repos/$GH_REPO/contents/docs/Beta.md?ref=$GITHUB_SHA" --jq .content | base64 -d > notes.md
           test -s notes.md
-          gh release create v3.1.0-beta.1 --target "$GITHUB_SHA" --prerelease \
-            --title "Folio 3.1 · DOCX, PDF & PPTX Reader and Editor for Windows, Mac and mobile" \
+          gh release create v3.2.0-beta.1 --target "$GITHUB_SHA" --prerelease \
+            --title "Folio 3.2 · DOCX, PDF & PPTX Reader and Editor for Windows, Mac and mobile" \
             --notes-file notes.md release/*

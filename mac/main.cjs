@@ -75,6 +75,8 @@ function localAssets() {
     png: 'image/png',
     wasm: 'application/wasm',
     traineddata: 'application/octet-stream',
+    onnx: 'application/octet-stream',
+    deflate: 'application/octet-stream',
     txt: 'text/plain; charset=UTF-8',
     aff: 'text/plain',
     dic: 'text/plain',
@@ -118,7 +120,12 @@ function localAssets() {
   }
   protocol.handle('folio', async (req) => {
     const u = new URL(req.url),
-      p = u.pathname,
+      p =
+        {
+          '/snippets/eframe-d31a8450ea12dfc1/inline0.js': '/craft-inline.js',
+          '/models/text-detection.onnx': '/text-detection.onnx',
+          '/models/text-recognition.onnx': '/text-recognition.onnx',
+        }[u.pathname] || u.pathname,
       ext = path.extname(p).slice(1)
     if (
       u.host !== 'app' ||
@@ -387,6 +394,9 @@ async function receive(s, m) {
   }
   if (!s.ready) return
   switch (m.type) {
+    case 'advanced':
+      if (s.ext === 'pdf') s.advanced = m.open === true
+      return
     case 'open':
     case 'openPdf':
       return open(s, m.type === 'openPdf')
@@ -514,6 +524,12 @@ function create(initial = {}) {
     win.destroy()
   })
   win.on('close', (e) => {
+    if (s.advanced && !win.webContents.isCrashed()) {
+      e.preventDefault()
+      quitting = false
+      send(s, 'leaveAdvanced')
+      return
+    }
     if (s.saving || s.printing) {
       e.preventDefault()
       quitting = false

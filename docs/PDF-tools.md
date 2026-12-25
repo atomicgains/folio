@@ -1,19 +1,45 @@
 # PDF tools and compatibility
 
-This comparison uses the [PDFCraft feature overview](https://github.com/storytold/pdfcraft#highlights). It describes workflows, without assuming identical PDF engines or output. Folio uses EmbedPDF, PDFium and local Tesseract OCR. Each file opens in its own desktop window.
+Folio 3.2 includes the [PdfCraft 0.23.2 web workbench](https://github.com/storytold/pdfcraft/releases/tag/v0.23.2) alongside its regular viewer. This provides a local path to the [advanced PDF workflows](https://github.com/storytold/pdfcraft#highlights). It runs on demand. A capable desktop is recommended for large documents or OCR.
 
-| Task | How to do it in Folio 3.1 | Limits |
+## Choose a workspace
+
+**Regular PDF** has Folio's saved visual signatures, native Save and recovery drafts. Use **Tools → Advanced PDF** for a separate working copy. On first entry, an unedited file goes through as its original bytes. A file with changes goes through as a current viewer export. For protected or complex documents, start from the original and enter Advanced PDF before editing.
+
+Inside Advanced PDF use **File → Save**, then **Download PDF** in the top Folio bar. Check the saved copy before leaving the workspace. Advanced changes do not propagate back to the regular viewer or its recovery history.
+
+| Task | How to do it in Folio 3.2 | Limits |
 | --- | --- | --- |
-| Reading and navigation | Zoom, search, select text, open bookmarks, rotate the view, change layout or switch to dark mode. | Layout and text order depend on the PDF. File tabs, closed-tab restoration and bookmark filtering differ. |
+| Reading and navigation | Use either viewer for reading and search. Open Advanced PDF for tabs, layer controls, document inspection and bookmark navigation. | The advanced workspace uses desktop controls. Use landscape on a phone. |
 | Organise pages | Open **Pages**. Select, rotate, duplicate, insert, reorder or remove pages. | Review the result, especially after editing a form. |
-| Combine | **Tools → Combine PDFs** lets you add PDFs to the end of the open file. Check the order, use **Move up**, then save a new copy. | One undo step per file. Up to 30 files per batch. Document-level bookmarks, named destinations, layers, attachments, scripts, signatures and form relationships may change or be lost. |
+| Combine | **Tools → Combine PDFs** appends in order. **Advanced PDF → Combine files** offers the upstream workflow for complex documents. | In the regular viewer, each file has its own undo step. Use up to 30 per batch. Check document-level structures after combining. |
 | Extract and split | **Extract pages** accepts lists such as `1, 3-5`. **Split PDF** accepts a fixed interval or a list of starting pages. Save the resulting ZIP. | Up to 100 parts. Input batches and extracted archives have memory limits of 24 MiB on mobile and 96 MiB on desktop. |
-| Document information | **Document properties** shows page count and first-page dimensions. Edit title, author, subject and keywords. | Changing metadata does not erase revision history. Detailed font, security and layer inspection differs. |
+| Document information | Edit title, author, subject and keywords with **Document properties**. Use the advanced inspector for fonts, layers, attachments and security details. | Removing metadata fields does not erase previous revisions. |
 | Markup, forms and signatures | Add text, comments, shapes, highlights, redactions, form controls or saved visual signatures. | A placed signature is an image. This release does not certify signatures. |
 | Protected documents | The viewer can prompt for a password. Commands check the viewer's permissions. | No guarantee of identical encryption, revision or attachment preservation. Exported copies may be unencrypted. Keep originals and independently check sensitive files. |
-| Scans and images | **Recognize text** reads one English page locally and produces a searchable PDF or editable plain text. **Export page image** saves PNG. | Corrections affect the text download. The searchable PDF contains a rasterized page with OCR text. No folder OCR, dual-engine merging, region verification or automatic scan cleanup. |
+| Scans and images | **Recognize text** runs local Tesseract OCR on page ranges or batches. **Advanced PDF → Scan & OCR** uses the embedded Ocrs engine with its own cleanup and verification workflows. | Folio supports 25 pages per mobile batch or 100 on desktop. A batch yields a ZIP. Plain text corrections in the regular tool do not alter its PDF. The two engines run independently. |
 | Finding tools | Use **Tools**, Ctrl+K on Windows or ⌘K on Mac. Search built-in actions and available viewer commands. | Results depend on the document and allowed actions. |
 | Recovery and saving | Native hosts keep local backups. The PDF engine normally exports incrementally. Redactions or text replacement force a rewrite. | Previous versions may contain information removed from the final copy. Mobile storage is temporary. |
-| Platforms and automation | Windows, macOS and an installable phone web app. | No dedicated Linux or FreeBSD builds, equivalent command-line suite, or agent control interface. |
+| Platforms and automation | Native Windows and Mac hosts, an installable phone web app, a self-hosted browser build on other desktops and the commands below. | The embedded web build cannot access native-only file manager, system Tesseract or desktop agent services. Use the upstream native tools where those OS integrations are required. |
 
 Check a separate saved copy before distributing a complex PDF. Reopen it and verify forms, navigation, attachments, appearance, access restrictions and any required signatures.
+
+
+## Verification and limitations
+
+The offline integration test fills a live form, enters Advanced PDF, saves a copy and reopens the output with an independent PDF parser. It checks the edited form value, a nested outline, attachment contents, a named destination, an internal link and a layer. This checks a specific document and save path. It does not establish universal preservation after every transformation.
+
+## Command line
+
+Install the project's Python requirements. Run these from the source root. Each output path must be new.
+
+```sh
+python tools/folio_pdf.py info report.pdf
+python tools/folio_pdf.py combine report.pdf appendix.pdf --out combined.pdf
+python tools/folio_pdf.py extract report.pdf --pages 1,3-5 --out selection.pdf
+python tools/folio_pdf.py split report.pdf --every 5 --out parts
+python tools/folio_pdf.py split report.pdf --before 3,7 --out sections
+python tools/folio_pdf.py rotate report.pdf --degrees 90 --pages 1-2 --out rotated.pdf
+```
+
+The command tool requires unencrypted inputs. Combine imports outlines, groups fields by document and assigns distinct names to attachments. It is designed for local files and batch scripts. For interactive protection settings use Advanced PDF. These operations can affect document signatures, layers and references.

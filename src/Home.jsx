@@ -246,7 +246,7 @@ function Settings({ registered }) {
       <Shortcuts />
       <h2>About Folio</h2>
       <p>
-        Folio 3.1 for {mac ? 'macOS' : 'Windows x64'}. Word and PowerPoint editing use EigenPal editors.
+        Folio 3.2 for {mac ? 'macOS' : 'Windows x64'}. Word and PowerPoint editing use EigenPal editors.
         PDF editing uses EmbedPDF. Saved signature libraries use{' '}
         {mac ? 'macOS Keychain protection' : 'Windows Data Protection'}. Complex layouts and unavailable
         fonts can look different in other editors. Save a copy when layout is critical.

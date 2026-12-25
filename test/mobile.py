@@ -2,6 +2,7 @@
 import functools
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from io import BytesIO
 import sys
 import threading
 from zipfile import ZipFile
@@ -121,7 +122,7 @@ def run(engine, url):
             assert "ppt/slides/slide4.xml" in z.namelist()
         print(engine.name, "PASS offline slide insertion, notes and export", flush=True)
 
-        picker.set_input_files("build/PDF sample – review.pdf")
+        picker.set_input_files("build/Layered sample.pdf")
         page.locator('.pdfTop .sign:not([disabled])').wait_for()
         text = page.locator(".pdfWork input[type=text]:visible, .pdfWork textarea:visible").first
         if not text.count():
@@ -130,6 +131,32 @@ def run(engine, url):
         text.fill("Mobile visitor")
         text.blur()
         shot("pdf")
+        # The advanced editor must receive the live form value, not an old disk copy.
+        page.locator(".pdfTop .pdfAction[aria-label^='PDF tools']").tap()
+        page.locator(".toolResults button").filter(has_text="Advanced PDF").first.tap()
+        page.get_by_text("Working on a separate copy",exact=False).wait_for(timeout=60000)
+        canvas=page.frame_locator('iframe[title="PdfCraft editor"]').locator("canvas")
+        for _ in range(12):
+            if page.get_by_role("button",name="Download PDF",exact=True).count():
+                break
+            page.wait_for_timeout(700)
+            canvas.press("Control+s")
+        with page.expect_download() as captured:
+            press("Download PDF")
+        advanced=path/"advanced.pdf"
+        captured.value.save_as(advanced)
+        checked=PdfReader(advanced)
+        assert len(checked.pages)==2
+        assert checked.get_fields()["visitor"]["/V"]=="Mobile visitor"
+        assert checked.outline[0].title=="Visit" and checked.outline[1][0].title=="Schedule"
+        assert checked.attachments["agenda.txt"]==[b"Arrival at 9 am"]
+        assert checked.get_destination_page_number(checked.named_destinations["Schedule"])==1
+        assert any(a.get_object().get("/Subtype")=="/Link" for a in checked.pages[0]["/Annots"])
+        assert checked.root_object["/OCProperties"]["/OCGs"][0].get_object()["/Name"]=="Agenda notes"
+        print(engine.name,"PASS nested outline, attachment, named destination, link and layer",flush=True)
+        press("Back to Folio")
+        press("Leave this copy")
+        print(engine.name, "PASS offline advanced PDF handoff, edited field and export",flush=True)
         def tools(name):
             press("PDF tools (Ctrl+K)")
             page.locator(".toolResults button").filter(has_text=name).first.tap()
@@ -153,13 +180,30 @@ def run(engine, url):
             assert archive.testzip() is None and len(archive.namelist()) == 2
         press("Close PDF tools")
         tools("Recognize text")
-        page.get_by_label("Page number (1–2)").fill("2")
+        page.get_by_label("Pages to recognize (1–2)").fill("2")
         press("Recognize text")
         page.get_by_label("Recognized text").wait_for(timeout=60000)
         assert "Schedule" in page.get_by_label("Recognized text").input_value()
         scan = PdfReader(download_copy("Folio-searchable-2.pdf"))
         assert "Schedule" in scan.pages[0].extract_text()
         press("Close PDF tools")
+        tools("Recognize text")
+        press("All pages")
+        press("Recognize text")
+        page.get_by_label("Recognized text").wait_for(timeout=90000)
+        full=PdfReader(download_copy("Folio-searchable-pages.pdf"))
+        assert len(full.pages)==2 and "Schedule" in full.pages[1].extract_text()
+        press("Close PDF tools")
+        tools("Recognize text")
+        page.get_by_label("Scan multiple PDFs").set_input_files([path/"Folio-selection.pdf",path/"Folio-searchable-2.pdf"])
+        press("Recognize text")
+        page.get_by_label("Recognized text").wait_for(timeout=90000)
+        with ZipFile(download_copy("Folio-searchable-files.zip")) as batch:
+            assert len(batch.namelist())==2
+            for name in batch.namelist():
+                assert "Schedule" in PdfReader(BytesIO(batch.read(name))).pages[0].extract_text()
+        press("Close PDF tools")
+        print(engine.name, "PASS OCR on all pages and multiple files",flush=True)
         print(engine.name, "PASS extract, split and offline OCR with searchable text", flush=True)
         tools("Combine PDFs")
         page.get_by_label("PDFs to combine").set_input_files(str(path / "Folio-selection.pdf"))
