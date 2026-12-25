@@ -11,8 +11,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Both Mac bundles are built and verified. The host also launches its native Intel bundle.
-        os: [windows-latest, macos-15-intel]
+        # Package and launch each Mac download on its native CPU.
+        os: [windows-latest, macos-15-intel, macos-15]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -54,10 +54,16 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           New-Item -ItemType Directory -Force build/release | Out-Null
           Copy-Item build/Folio.exe 'build/release/Folio 3.3.exe'
-      - name: Build ad hoc Mac bundles and verify installed architecture
+      - name: Build, verify and launch the native Mac bundle
         if: runner.os == 'macOS'
         run: |
-          python tools/package_mac.py --arch both
+          if [ "${{ matrix.os }}" = "macos-15-intel" ]; then
+            test "$(uname -m)" = x86_64
+            python tools/package_mac.py --arch x64
+          else
+            test "$(uname -m)" = arm64
+            python tools/package_mac.py --arch arm64
+          fi
           python test/mac_launch.py
       - name: Keep checked application files
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
