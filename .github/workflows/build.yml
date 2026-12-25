@@ -1,6 +1,7 @@
 name: Build and check Folio
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -50,7 +51,7 @@ jobs:
           npm.cmd run build
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           New-Item -ItemType Directory -Force build/release | Out-Null
-          Copy-Item build/Folio.exe 'build/release/Folio 3.1.exe'
+          Copy-Item build/Folio.exe 'build/release/Folio 3.2.exe'
       - name: Build ad hoc Mac bundles and verify installed architecture
         if: runner.os == 'macOS'
         run: |
@@ -85,6 +86,7 @@ jobs:
           npm ci --ignore-scripts
           python src/assets.py
           python test/pdf_input.py
+          python test/cli.py
           npm run build:mobile
           npm test
       - name: Test phone editing in Chromium and WebKit
@@ -93,13 +95,13 @@ jobs:
           python test/mobile.py
       - name: Archive the self-hosted mobile app
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        run: cd build/phone && zip -q ../Folio-3.1-Mobile.zip ./*
+        run: cd build/phone && zip -qr ../Folio-3.2-Mobile.zip ./*
       - name: Keep the checked mobile ZIP
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Folio-mobile
-          path: build/Folio-3.1-Mobile.zip
+          path: build/Folio-3.2-Mobile.zip
           if-no-files-found: error
           retention-days: 7
       - name: Package only the production phone site

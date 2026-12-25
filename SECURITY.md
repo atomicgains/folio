@@ -8,6 +8,8 @@ Only the newest 3.x release is a maintenance target for this source tree. There 
 
 ## Browser and OCR privacy
 
+Advanced PDF runs pinned third-party application code locally on the Folio origin. The frame is part of the trusted application. Its content security policy restricts connections to packaged resources and blobs. Both desktop hosts limit native file operations to their main frame. Ordinary and advanced workspaces have separate save histories. Keep a separate copy before using tools that can flatten interactive fields, discard signatures or remove security settings.
+
 The mobile app fetches its application assets from the web host. As with other websites, that host can receive connection metadata. Folio does not send document bytes to a document processing service. The service worker caches packaged assets only. IndexedDB holds encrypted copies and visual signatures with a browser-managed, non-exportable key. File names, times, the personal dictionary and preferences remain readable. A person with access to an unlocked session, code running on the same origin or a compromised site update can access this data. Use an isolated HTTPS origin for private deployments. Do not rely on browser storage as a lasting backup.
 
 OCR runs in a local worker. Exports can contain sensitive recognized text or a rendered image. They do not inherit the source file's encryption. Split archives contain generated PDF names. Check the resulting files before sharing. On mobile, device keyboard, sharing and printing services have their own privacy settings.

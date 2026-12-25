@@ -6,7 +6,13 @@ module.exports = function buildSite(assets) {
   const root = 'build/phone'
   fs.mkdirSync(root, { recursive: true })
   const files = new Map()
-  for (const name of fs.readdirSync(assets)) files.set(name, fs.readFileSync(path.join(assets, name)))
+  const route = {
+    'craft-inline.js': 'snippets/eframe-d31a8450ea12dfc1/inline0.js',
+    'text-detection.onnx': 'models/text-detection.onnx',
+    'text-recognition.onnx': 'models/text-recognition.onnx',
+  }
+  for (const name of fs.readdirSync(assets))
+    files.set(route[name] || name, fs.readFileSync(path.join(assets, name)))
   // esbuild flattens the library into the app folder. Relocate package-relative
   // font URLs so they remain inside this site's scope when it is mounted below /.
   const fontDir = 'node_modules/@docx-editor.dev/fonts/assets'
@@ -46,16 +52,25 @@ module.exports = function buildSite(assets) {
         .replace('BUILD_VERSION', version)
     )
   )
-  for (const name of fs.readdirSync(root)) {
+  for (const name of fs.readdirSync(root, { recursive: true })) {
     const file = path.join(root, name)
+    const relative = name.split(path.sep).join('/')
+    if (
+      fs.lstatSync(file).isDirectory() &&
+      ['models', 'snippets', 'snippets/eframe-d31a8450ea12dfc1'].includes(relative)
+    )
+      continue
     if (!fs.lstatSync(file).isFile()) throw Error('Unexpected directory or link in phone build')
-    if (!files.has(name)) {
+    if (!files.has(relative)) {
       if (!/^(chunk-|Slides-|Editor-|PdfEditor-)[A-Za-z0-9_-]+\.js$/.test(name))
         throw Error('Unknown file in phone build: ' + name)
       fs.unlinkSync(file)
     }
   }
-  for (const [name, buf] of files) fs.writeFileSync(path.join(root, name), buf)
+  for (const [name, buf] of files) {
+    fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true })
+    fs.writeFileSync(path.join(root, name), buf)
+  }
   console.log(
     'Mobile offline build',
     version,

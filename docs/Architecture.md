@@ -46,7 +46,15 @@ A new document type needs a matching host filter, format check, OS file associat
 
 ## Performance and fidelity
 
-Home references 254,961 bytes of production JavaScript in this build. The previous Windows build loaded a 7,732,671-byte main script. These are local, uncompressed JavaScript bytes before opening a document. They measure loading work, not startup time or total memory. The build checks the static import graph and flags Home above 600,000 bytes.
+Home loads about 270 KB of uncompressed JavaScript. The build checks the static import graph and flags Home above 600,000 bytes. All three editors load on demand. The advanced PDF frame starts only when requested.
+
+## Advanced PDF and batch processing
+
+`tools/advanced.py` verifies the entire upstream release against a pinned SHA-256 before selecting named assets. Its static WebAssembly module is stored with deflate compression. `src/advanced.js` streams it into WebAssembly on demand. Both desktop hosts map the three nested upstream paths to exact packaged resources. The phone build keeps the original directory structure. Refresh the archive digest, hashed filenames, path mappings, worker metadata and licence tests together when changing versions.
+
+`src/AdvancedPdf.jsx` opens a separate working copy in a same-origin frame. It passes the original PDF when untouched and obtains a fresh snapshot after edits. The bridge is attached to the frame and canvas elements. Advanced saves become explicit PDF downloads. Native window-close requests return to the copy guard while this workspace is open. Treat the pinned frame as trusted application code. It shares the origin and receives no native preload bridge.
+
+`src/scan.js` processes one page at a time with a shared Tesseract worker. It creates a disposable viewer for each additional input, checks copying permissions and builds multi-page results from newly rendered OCR pages. Output archive names are generated independently of the source paths. Test with `python test/mobile.py` after generating fixtures. `test/cli.py` covers the separate Python command interface.
 
 Editor JavaScript, separate editor styles, spelling dictionaries and the PDF worker load on demand. Both Office engines use a byte-identical HarfBuzz module. The build verifies equality before sharing it. An idle dirty editor writes a recovery snapshot about every 15 seconds only when the revision changes. Large files still incur memory costs for base64, editor state and temporary exports. File checks and some writes are synchronous.
 

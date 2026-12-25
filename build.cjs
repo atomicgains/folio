@@ -34,6 +34,11 @@ for (const [name, pkg] of [
 }
 
 const copy = (file, n) => fs.copyFileSync(file, assets + n)
+const advancedFiles = cp
+  .execFileSync(process.env.PYTHON || 'python', ['tools/advanced.py'], { encoding: 'utf8' })
+  .trim()
+  .split(/\r?\n/)
+for (const name of ['advanced.js', 'advanced.html']) copy('src/' + name, name)
 // Recognize scans without fetching code, models or document text from a CDN.
 // Expand the model here so static hosts cannot transparently decompress it twice.
 copy('node_modules/tesseract.js/dist/worker.min.js', 'ocr-worker.js')
@@ -113,7 +118,7 @@ const cost = [...initial].reduce((total, id) => total + bundle.metafile.outputs[
 console.log('Home JS before opening a file:', cost, 'bytes')
 if (!qa && cost > 600000) throw Error('Home exceeds its startup budget. Inspect new imports.')
 let notices =
-  'Folio 3.1 · Third-party notices\n\nFolio combines the following components in a local build. JavaScript and styles are bundled and minified.\n'
+  'Folio 3.2 · Third-party notices\n\nFolio combines the following components in a local build. JavaScript and styles are bundled and minified.\n'
 notices += '\n' + fs.readFileSync('LICENSE', 'utf8') + '\n'
 const names = new Set(['dictionary-en-gb', 'dictionary-en'])
 names.add('tesseract.js-core')
@@ -150,6 +155,7 @@ for (const p of [...names].sort()) {
 if (!mac && !mobile)
   for (const f of ['LICENSE.txt', 'NOTICE.txt'])
     notices += '\n\n======== Microsoft WebView2 ========\n' + fs.readFileSync('build/sdk/' + f, 'utf8')
+notices += '\n\n' + fs.readFileSync(assets + 'craft-notices.txt', 'utf8')
 fs.writeFileSync(assets + 'notices.txt', notices)
 // Do not silently redistribute extra files from a working directory.
 const approved = new Set(
@@ -158,6 +164,8 @@ const approved = new Set(
   )
 )
 for (const key of Object.keys(bundle.metafile.outputs)) approved.add(path.basename(key))
+for (const name of [...advancedFiles, 'craft-notices.txt', 'advanced.js', 'advanced.html'])
+  approved.add(name)
 for (const name of ['ocr-worker.js', 'ocr-core.js', 'eng.traineddata']) approved.add(name)
 for (const name of fs.readdirSync(assets)) {
   if (!approved.has(name) || !fs.lstatSync(assets + name).isFile())
@@ -184,7 +192,7 @@ if (mac) {
     })
   fs.writeFileSync(
     dest + '/package.json',
-    JSON.stringify({ name: 'folio', productName: 'Folio', main: 'main.cjs', version: '3.1.0' })
+    JSON.stringify({ name: 'folio', productName: 'Folio', main: 'main.cjs', version: '3.2.0' })
   )
   fs.mkdirSync(dest + '/assets', { recursive: true })
   for (const f of fs.readdirSync(dest + '/assets'))

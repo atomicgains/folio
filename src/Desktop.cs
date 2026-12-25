@@ -21,8 +21,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly:AssemblyProduct("Folio")]
 [assembly:AssemblyDescription("Folio • Offline DOCX, PPTX and PDF editor")]
 [assembly:AssemblyCompany("Folio Desktop")]
-[assembly:AssemblyVersion("3.1.0.0")]
-[assembly:AssemblyFileVersion("3.1.0.0")]
+[assembly:AssemblyVersion("3.2.0.0")]
+[assembly:AssemblyFileVersion("3.2.0.0")]
 
 namespace Folio
 {
@@ -252,7 +252,7 @@ class Desktop : Form
     readonly string recents = Path.Combine(Boot.Root, "Recent.txt"), versions = Path.Combine(Boot.Root, "Versions"),
                     drafts = Path.Combine(Boot.Root, "Recovery");
     string current, baseline, draftFile, template = "Untitled", saveToken = "";
-    bool dirty, busy, exitAfterSave, allowClose, started, isPdf, isPptx;
+    bool dirty, busy, exitAfterSave, allowClose, started, isPdf, isPptx, advanced;
     string Ext
     {
         get {
@@ -336,7 +336,7 @@ class Desktop : Form
             web.WebResourceRequested += Resource;
             web.FrameNavigationStarting += (s, a) =>
             {
-                if (a.Uri != "about:blank" && !a.Uri.StartsWith("blob:" + Origin))
+                if (a.Uri != "about:blank" && a.Uri != Origin+"advanced.html" && a.Uri != Origin+"advanced.html?cpu" && !a.Uri.StartsWith("blob:" + Origin))
                     a.Cancel = true;
             };
             web.NavigationStarting += (s, a) =>
@@ -430,6 +430,8 @@ class Desktop : Form
         {
             var request = new Uri(e.Request.Uri);
             var key = request.AbsolutePath.TrimStart('/');
+              if (key == "snippets/eframe-d31a8450ea12dfc1/inline0.js") key = "craft-inline.js";
+              if (key == "models/text-detection.onnx" || key == "models/text-recognition.onnx") key = key.Substring(7);
             byte[] data = null;
             string mime = "application/octet-stream";
             if (request.GetLeftPart(UriPartial.Authority) + "/" == Origin && e.Request.Method == "GET")
@@ -875,6 +877,12 @@ class Desktop : Form
     {
         if (allowClose)
             return;
+        if (advanced)
+        {
+            e.Cancel = true;
+            Post(new { type = "leaveAdvanced" });
+            return;
+        }
         if (busy || saveToken != "")
         {
             e.Cancel = true;
@@ -997,6 +1005,11 @@ class Desktop : Form
                 throw new InvalidDataException("Unsupported editor message.");
             var m = json.Deserialize<Dictionary<string, object>>(raw);
             op = Str(m, "type");
+            if (op == "advanced" && isPdf)
+            {
+                advanced = m.ContainsKey("open") && true.Equals(m["open"]);
+                return;
+            }
             if (op == "marks")
             {
                 MarkStore(m);

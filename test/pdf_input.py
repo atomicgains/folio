@@ -17,3 +17,24 @@ c.drawString(56,410,'Signature')
 c.line(56,313,337,313);c.showPage()
 c.setFont('Helvetica-Bold',23);c.drawString(56,690,'Schedule');c.setFont('Helvetica',14);c.drawString(56,640,'Arrival and welcome at 9 am.');c.save()
 r=PdfReader(str(p));print(list(r.get_fields().keys()),[[str(ref.get_object().get('/T')) for ref in page.get('/Annots',[])] for page in r.pages])
+
+# Keep the original fixture stable for existing desktop tests. This additional
+# copy exercises document-level structures that simple page-only saves can lose.
+from pypdf import PdfWriter
+from pypdf.annotations import Link
+from pypdf.generic import NameObject, DictionaryObject, ArrayObject, TextStringObject
+
+writer = PdfWriter(clone_from=r)
+parent = writer.add_outline_item(title='Visit',page_number=0)
+writer.add_outline_item(title='Schedule',page_number=1,parent=parent)
+writer.add_named_destination('Schedule',1)
+writer.add_annotation(0,Link(rect=(55,25,210,50),target_page_index=1))
+writer.add_attachment('agenda.txt',b'Arrival at 9 am')
+layer=writer._add_object(DictionaryObject({
+    NameObject('/Type'):NameObject('/OCG'), NameObject('/Name'):TextStringObject('Agenda notes')
+}))
+writer.root_object[NameObject('/OCProperties')]=DictionaryObject({
+    NameObject('/OCGs'):ArrayObject([layer]),
+    NameObject('/D'):DictionaryObject({NameObject('/Order'):ArrayObject([layer]),NameObject('/ON'):ArrayObject([layer])})
+})
+writer.write('build/Layered sample.pdf')

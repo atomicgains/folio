@@ -18,9 +18,9 @@ Open [Releases](https://github.com/atomicgains/folio-docx-pdf-pptx-reader-editor
 
 | Platform | File | Getting started |
 | --- | --- | --- |
-| Windows x64 | `Folio-3.1-Windows-x64.exe` | Keep the executable in a permanent folder. Open it and select **Make Folio the default** to register it. |
-| Mac with Apple silicon | `Folio-3.1-macOS-Apple-Silicon.zip` | Expand the ZIP in Finder and move Folio.app to Applications. |
-| Mac with Intel | `Folio-3.1-macOS-Intel.zip` | Expand the ZIP in Finder and move Folio.app to Applications. |
+| Windows x64 | `Folio-3.2-Windows-x64.exe` | Keep the executable in a permanent folder. Open it and select **Make Folio the default** to register it. |
+| Mac with Apple silicon | `Folio-3.2-macOS-Apple-Silicon.zip` | Expand the ZIP in Finder and move Folio.app to Applications. |
+| Mac with Intel | `Folio-3.2-macOS-Intel.zip` | Expand the ZIP in Finder and move Folio.app to Applications. |
 
 Windows uses .NET Framework 4.8 and the Microsoft Edge WebView2 Runtime. The Mac build includes Electron and targets macOS 13 or newer. Check **Apple menu → About This Mac** for the processor. The Mac builds use ad hoc signatures without a Developer ID or Apple notarization. The Windows executable has no publisher certificate. Read [the installation guide](docs/Guide.md) before using a downloaded build.
 
@@ -28,7 +28,7 @@ Windows uses .NET Framework 4.8 and the Microsoft Edge WebView2 Runtime. The Mac
 
 - **DOCX** — Write, format, insert pictures and tables, find and replace text and export to PDF. Folio underlines spelling mistakes in UK or US English as you type. Select **Word count** for document and selection statistics.
 - **PPTX** — Edit text, pictures, shapes, tables and notes. Insert charts, set transitions, organise slides, present, export one slide as PNG or print a deck to PDF.
-- **PDF** — Fill and sign forms, replace short text, annotate, redact, combine, split, extract pages, edit properties and recognise text on a scanned English page. See [PDF tools and limits](docs/PDF-tools.md).
+- **PDF** — Fill and sign forms, replace short text, annotate, redact, combine, split, extract pages, edit properties and recognise text in a page range or batch. **Tools → Advanced PDF** opens the embedded [PdfCraft](https://github.com/storytold/pdfcraft) workbench with your current document. See [PDF tools and limits](docs/PDF-tools.md).
 
 Folio keeps desktop versions and recovery files locally. Desktop signature libraries use the operating system's encryption service. On a phone, the browser stores working copies and saved marks. Exported documents may contain readable signatures.
 
@@ -76,6 +76,12 @@ The two ZIPs appear under `build/release/`. Use `--arch arm64` or `--arch x64` f
 ### Mobile and self-hosting
 
 Install the Python requirements, run `npm ci --ignore-scripts`, `python src/assets.py` and `npm run build:mobile`. Serve only `build/phone/` over HTTPS or loopback. Use a dedicated origin if possible. The release ZIP also contains the static site. Opening index.html directly from a file manager cannot install the offline cache.
+
+### Advanced PDF and offline commands
+
+The first build downloads the official PdfCraft web archive and verifies its SHA-256. To build offline after installing dependencies, keep the verified `build/pdfcraft-web-0.23.2.zip` in place. Folio includes the application, English OCR data and the additional OCR models locally. See [third-party terms](NOTICE.md).
+
+After installing the Python requirements, run `python tools/folio_pdf.py --help`. The [command examples](docs/PDF-tools.md#command-line) include batch operations that require no desktop session.
 
 ## Contribute
 

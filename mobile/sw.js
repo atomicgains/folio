@@ -28,6 +28,8 @@ self.addEventListener('fetch',event=>{
   if(req.method!=='GET')return
   const url=new URL(req.url)
   if(url.origin!==location.origin)return
+  // Only this exact local renderer flag describes the same immutable host page.
+  if(req.mode==='navigate'&&url.href===new URL('advanced.html?cpu',self.registration.scope).href)url.search=''
   if(req.mode==='navigate' && url.pathname===new URL(self.registration.scope).pathname){
     url.pathname+='index.html'
     url.search=''

@@ -1,5 +1,6 @@
 import { mac, mod, shortcut } from './bridge'
 import PdfTools from './PdfTools'
+import AdvancedPdf from './AdvancedPdf'
 import React, { useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
   FolderOpen,
@@ -218,6 +219,7 @@ export default function PdfEditor({ file, toast }) {
     [failed, setFailed] = useState(''),
     [help, setHelp] = useState(false),
     [tools, setTools] = useState(false),
+    [advanced, setAdvanced] = useState(null),
     [edit, setEdit] = useState(null)
   const [status, setStatus] = useState('Opening PDF…'),
     [pages, setPages] = useState(0),
@@ -245,6 +247,18 @@ export default function PdfEditor({ file, toast }) {
     if (!data?.byteLength || !new TextDecoder().decode(data.slice(-1024)).includes('%%EOF'))
       throw Error('The PDF export is incomplete. Please try again.')
     return toBase64(data)
+  }
+  async function openAdvanced() {
+    if (!ready || working.current || doingEdit.current) return
+    setTools(false)
+    try {
+      // Use the exact original bytes for unopened revisions, including encrypted PDFs.
+      // Once edited, pass a fresh snapshot with the same redaction policy as Save.
+      const data = serial.current ? fromBase64(await bytes()) : new Uint8Array(file.data)
+      setAdvanced({ data, name: info.name })
+    } catch (e) {
+      toast('Cannot make a separate working copy. ' + e.message)
+    }
   }
   async function save(as = false) {
     if (working.current) return
@@ -304,7 +318,7 @@ export default function PdfEditor({ file, toast }) {
       if (m.error) task.reject(Error(m.error))
       else task.resolve(m.result)
     }
-    if (m.type === 'saveNow') save()
+    if (m.type === 'saveNow' && !advanced) save()
     if (m.type === 'saved' || m.type === 'cancel') {
       working.current = false
       setSaving(false)
@@ -336,7 +350,7 @@ export default function PdfEditor({ file, toast }) {
   }
   const keyEvent = useEffectEvent((e) => {
     const key = e.key.toLowerCase()
-    if (tools) return
+    if (tools || advanced) return
     if (edit) {
       if (key === 'escape' && !doingEdit.current) {
         e.preventDefault()
@@ -651,6 +665,7 @@ export default function PdfEditor({ file, toast }) {
       {help && <PdfHelp close={() => setHelp(false)} />}
       {tools && (
         <PdfTools
+          openAdvanced={openAdvanced}
           viewer={instance.current}
           pages={pages}
           close={() => setTools(false)}
@@ -660,6 +675,7 @@ export default function PdfEditor({ file, toast }) {
         />
       )}
       {edit && <ReplaceDialog selection={edit} commit={commit} close={() => setEdit(null)} />}
+      {advanced && <AdvancedPdf source={advanced} close={() => setAdvanced(null)} />}
     </div>
   )
 }

@@ -76,7 +76,7 @@ def verify(file):
         names = z.namelist()
         assert len(names) == len(set(names)) and all(n.startswith(root) for n in names)
         meta = plistlib.loads(z.read(root+"Info.plist"))
-        assert meta["CFBundleExecutable"] == "Folio" and meta["CFBundleShortVersionString"] == "3.1.0"
+        assert meta["CFBundleExecutable"] == "Folio" and meta["CFBundleShortVersionString"] == "3.2.0"
         assert {t["CFBundleTypeExtensions"][0] for t in meta["CFBundleDocumentTypes"]} == {"pptx","pdf","docx"}
         verify_archive(z.read(root+"Resources/app.asar"), meta["ElectronAsarIntegrity"])
         symlinks = [f for f in z.infolist() if stat.S_ISLNK(f.external_attr >> 16)]

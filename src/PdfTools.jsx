@@ -8,13 +8,15 @@ import {
   ScanText,
   FilePenLine,
   Image,
+  Layers,
   X,
 } from 'lucide-react'
 import { zipSync } from 'fflate'
-import { createWorker } from 'tesseract.js'
+import { recognize, pageImage } from './scan'
 import { pageList, partsOf } from './pageRanges.mjs'
 
 const tools = [
+  ['advanced', 'Advanced PDF', 'PdfCraft · tabs, layers, attachments, security and OCR review', Layers],
   ['merge', 'Combine PDFs', 'Append files in order', FileStack],
   ['split', 'Split PDF', 'By interval or before chosen pages', Split],
   ['extract', 'Extract pages', 'Save a selection as a PDF', Scissors],
@@ -44,7 +46,7 @@ function safePDF(data) {
 }
 // Operate on the current viewer session so edits, permissions and history are respected.
 // Exports never replace the open document. Building an archive has a fixed memory budget.
-export default function PdfTools({ viewer, pages, close, command, changed, toast }) {
+export default function PdfTools({ viewer, pages, close, command, changed, toast, openAdvanced }) {
   const dialog = useRef(null)
   const [tool, choose] = useState(''),
     [query, search] = useState(''),
@@ -58,6 +60,9 @@ export default function PdfTools({ viewer, pages, close, command, changed, toast
     [out, result] = useState(null)
   const [text, setText] = useState(''),
     [confidence, setConfidence] = useState(0)
+  const [cleanup, clean] = useState('none'),
+    [turn, rotate] = useState(0)
+  const abort = useRef(null)
   const edit = viewer.tryGet('pageEdit'),
     metadata = viewer.tryGet('metadata'),
     render = viewer.tryGet('render')
@@ -68,6 +73,7 @@ export default function PdfTools({ viewer, pages, close, command, changed, toast
   )
   const maxBytes = (__MOBILE__ ? 24 : 96) * 1024 * 1024
   const supported = {
+    advanced: true,
     merge: edit?.canEdit(),
     split: canExtract && pages > 1,
     extract: canExtract,
@@ -81,6 +87,10 @@ export default function PdfTools({ viewer, pages, close, command, changed, toast
     return () => d.close()
   }, [])
   function reset(t) {
+    if (t === 'advanced') {
+      openAdvanced()
+      return
+    }
     choose(t)
     fail('')
     result(null)
@@ -150,44 +160,36 @@ export default function PdfTools({ viewer, pages, close, command, changed, toast
           'Folio-selection.pdf',
         ])
       } else {
-        const list = pageList(range, pages)
-        if (list.length !== 1) throw Error('Choose one page at a time.')
-        const page = list[0],
-          { width, height } = viewer.documents.getPage(page).size
-        const scale = Math.min(3, 3000 / Math.max(width, height))
-        if (!(scale > 0 && Math.min(width, height) * scale >= 8)) throw Error('Unsupported page size.')
-        const image = await render.renderPage(page, { scale, format: 'png' })
-        const blob = await image.blob()
-        if (tool === 'image') result([blob, 'image/png', 'Folio-page-' + (page + 1) + '.png'])
-        else {
-          progress('Recognizing English text…')
-          const local = (name) => new URL(name, location.href).href
-          const worker = await createWorker('eng', 1, {
-            workerPath: local('ocr-worker.js'),
-            workerBlobURL: false,
-            corePath: local('ocr-core.js'),
-            langPath: local('.'),
-            gzip: false,
-            cacheMethod: 'none',
-            errorHandler: () => {},
-            logger: (m) => {
-              if (m.status === 'recognizing text')
-                progress('Reading… ' + Math.round(m.progress * 100) + '%')
-            },
+        if (tool === 'image') {
+          const list = pageList(range, pages)
+          if (list.length !== 1) throw Error('Choose one page at a time.')
+          result([await pageImage(viewer, list[0]), 'image/png', 'Folio-page-' + (list[0] + 1) + '.png'])
+        } else {
+          abort.current = new AbortController()
+          const scan = await recognize({
+            viewer,
+            range,
+            pages,
+            files,
+            cleanup,
+            turn,
+            progress,
+            maxBytes,
+            signal: abort.current.signal,
           })
-          try {
-            const { data } = await worker.recognize(blob, {}, { text: true, pdf: true })
-            setText(data.text)
-            setConfidence(data.confidence)
-            result([safePDF(data.pdf), 'application/pdf', 'Folio-searchable-' + (page + 1) + '.pdf'])
-          } finally {
-            await worker.terminate()
-          }
+          setText(scan.text)
+          setConfidence(scan.confidence)
+          result(scan.output)
         }
       }
     } catch (e) {
-      fail(e?.message || 'Unable to finish. Check the document and try again.')
+      fail(
+        e?.name === 'AbortError'
+          ? 'Scan cancelled. Your original files are unchanged.'
+          : e?.message || 'Unable to finish. Check the document and try again.'
+      )
     } finally {
+      abort.current = null
       progress('')
     }
   }
@@ -364,9 +366,14 @@ export default function PdfTools({ viewer, pages, close, command, changed, toast
                 <p>Save up to 100 PDFs together in one ZIP archive.</p>
               </>
             )}
-            {['extract', 'image', 'ocr'].includes(tool) && (
+            {['extract', 'image', 'ocr'].includes(tool) && !files.length && (
               <label>
-                {tool === 'extract' ? 'Page numbers or ranges' : 'Page number'} (1–{pages})
+                {tool === 'extract'
+                  ? 'Page numbers or ranges'
+                  : tool === 'ocr'
+                    ? 'Pages to recognize'
+                    : 'Page number'}{' '}
+                (1–{pages})
                 <input
                   value={range}
                   onChange={(e) => setRange(e.target.value)}
@@ -375,10 +382,83 @@ export default function PdfTools({ viewer, pages, close, command, changed, toast
               </label>
             )}
             {tool === 'ocr' && (
-              <p>
-                Recognize one English page on this device. The searchable copy is a picture with a text
-                layer. Review the text before relying on it.
-              </p>
+              <>
+                <p>
+                  Enter pages such as 1, 3-5 or choose other files below. OCR runs in English on this
+                  device. Each searchable page is an image with a text layer.
+                </p>
+                {!files.length && (
+                  <button
+                    className="secondary"
+                    type="button"
+                    onClick={() => {
+                      setRange('1-' + pages)
+                      result(null)
+                    }}
+                  >
+                    All pages
+                  </button>
+                )}
+                <label>
+                  Scan multiple PDFs
+                  <input
+                    type="file"
+                    accept=".pdf,application/pdf"
+                    multiple
+                    onChange={(e) => setFiles([...e.target.files])}
+                  />
+                </label>
+                {!__MOBILE__ && (
+                  <label>
+                    Or choose a folder
+                    <input
+                      type="file"
+                      webkitdirectory=""
+                      multiple
+                      onChange={(e) =>
+                        setFiles([...e.target.files].filter((f) => /\.pdf$/i.test(f.name)))
+                      }
+                    />
+                  </label>
+                )}
+                {files.length > 0 && (
+                  <>
+                    <p>{files.length} PDF files selected. One searchable copy per file in a ZIP.</p>
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={() => {
+                        setFiles([])
+                        result(null)
+                      }}
+                    >
+                      Use current PDF instead
+                    </button>
+                  </>
+                )}
+                <label>
+                  Scan cleanup
+                  <select value={cleanup} onChange={(e) => clean(e.target.value)}>
+                    <option value="none">Keep original colours</option>
+                    <option value="contrast">High contrast grayscale</option>
+                    <option value="bw">Black and white</option>
+                  </select>
+                </label>
+                <label>
+                  Rotate before reading
+                  <select value={turn} onChange={(e) => rotate(Number(e.target.value))}>
+                    {[0, 90, 180, 270].map((n) => (
+                      <option key={n} value={n}>
+                        {n}° clockwise
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <p>
+                  Up to {__MOBILE__ ? 25 : 100} pages overall. Check recognized text before relying on
+                  it.
+                </p>
+              </>
             )}
             {tool !== 'properties' && tool !== 'merge' && (
               <p>
@@ -388,7 +468,21 @@ export default function PdfTools({ viewer, pages, close, command, changed, toast
             )}
           </fieldset>
           {busy ? (
-            <p role="status">{busy}</p>
+            <>
+              <p role="status">{busy}</p>
+              {tool === 'ocr' && (
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => {
+                    abort.current?.abort()
+                    progress('Cancelling after the current page…')
+                  }}
+                >
+                  Cancel scan
+                </button>
+              )}
+            </>
           ) : (
             !out && (
               <button

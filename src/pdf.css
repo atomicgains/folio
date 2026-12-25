@@ -114,6 +114,85 @@
 .pdfDesk .dialog {
   width: 525px;
 }
+.advancedPdf {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: var(--screen, 100dvh);
+  max-height: none;
+  margin: 0;
+  border: 0;
+  background: var(--surface);
+  color: var(--fg);
+  padding: 0;
+}
+.advancedPdf[open] {
+  display: flex;
+  flex-direction: column;
+}
+.advancedPdf iframe {
+  border: 0;
+  display: block;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+}
+.advBar {
+  display: flex;
+  align-items: center;
+  padding: 9px 12px;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+}
+.advBar div {
+  flex: 1;
+  min-width: 154px;
+  font-size: 13px;
+}
+.advBar small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.advWait {
+  position: absolute;
+  top: 48%;
+  text-align: center;
+  left: 5%;
+  right: 5%;
+  background: var(--surface);
+  padding: 18px;
+  border-radius: 12px;
+}
+@media (max-width: 600px) {
+  .advBar {
+    padding: 6px;
+    gap: 6px;
+  }
+  .advBar button {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  .advBar small {
+    font-size: 11px;
+  }
+  .advancedPdf iframe {
+    min-width: 760px;
+    min-height: 530px;
+  }
+  .advancedPdf {
+    overflow: auto;
+  }
+  .advBar {
+    position: sticky;
+    left: 0;
+    top: 0;
+    z-index: 1;
+    background: var(--surface);
+  }
+}
 .pdfTools {
   margin: auto;
   border: 0;
@@ -132,6 +211,15 @@
   color: inherit;
   border: 1px solid var(--line);
   background: var(--surface);
+}
+.pdfTools label select {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: inherit;
+  padding: 10px;
+  border-radius: 8px;
+  font: inherit;
 }
 .pdfTools label {
   display: grid;
