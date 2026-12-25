@@ -135,8 +135,7 @@ export async function recognize({
   async function scan(v, indices, label) {
     if (!indices.length || processed + indices.length > limit)
       throw Error('Select up to ' + limit + ' pages in a batch.')
-    const combined = indices.length > 1 ? await PDFDocument.create() : null
-    let pdf
+    const combined = await PDFDocument.create()
     for (const [i, index] of indices.entries()) {
       signal.throwIfAborted()
       stage = label + ' · Page ' + (i + 1) + ' of ' + indices.length
@@ -152,14 +151,20 @@ export async function recognize({
       captured.push(
         (many || indices.length > 1 ? label + ' · Page ' + (index + 1) + '\n' : '') + data.text
       )
-      if (combined) {
-        // Only load freshly generated, single-page OCR output into pdf-lib.
-        const original = await PDFDocument.load(data.pdf)
-        const [page] = await combined.copyPages(original, [0])
-        combined.addPage(page)
-      } else pdf = data.pdf
+      // Tesseract infers DPI from pixels and can turn Letter into a 26-inch sheet.
+      // Scale both the raster and its invisible text back into PDF points, including
+      // single-page exports. Only parse the worker's own freshly generated PDF.
+      const original = await PDFDocument.load(data.pdf)
+      const [page] = await combined.copyPages(original, [0])
+      const { width, height } = v.documents.getPage(index).size
+      const sideways = turn % 180 !== 0
+      page.scale(
+        (sideways ? height : width) / page.getWidth(),
+        (sideways ? width : height) / page.getHeight()
+      )
+      combined.addPage(page)
     }
-    return combined ? combined.save() : pdf
+    return combined.save()
   }
   try {
     let output

@@ -29,6 +29,8 @@ Check a separate saved copy before distributing a complex PDF. Reopen it and ver
 
 The offline integration test fills a live form, enters Advanced PDF, saves a copy and reopens the output with an independent PDF parser. It checks the edited form value, a nested outline, attachment contents, a named destination, an internal link and a layer. This checks a specific document and save path. It does not establish universal preservation after every transformation.
 
+The native combine test merges two copies of a form. It checks both sets of fields and layers, both attachments, outlines and the destination of each internal link. The native engine can replace named destinations with direct page references and omit unused layers. The OCR tests check the searchable text and physical page size of single, multiple and rescanned pages.
+
 ## Command line
 
 Install the project's Python requirements. Run these from the source root. Each output path must be new.
