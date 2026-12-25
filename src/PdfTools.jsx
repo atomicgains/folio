@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ChevronRight,
   FileStack,
+  FolderOpen,
   Split,
   Scissors,
   ScanText,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react'
 import { zipSync } from 'fflate'
 import { recognize, pageImage } from './scan'
+import { mac, send } from './bridge'
 import { pageList, partsOf } from './pageRanges.mjs'
 
 const tools = [
@@ -23,6 +25,16 @@ const tools = [
   ['properties', 'Document properties', 'Title, author, subject and keywords', FilePenLine],
   ['ocr', 'Recognize text', 'Offline English OCR and searchable copy', ScanText],
   ['image', 'Export page image', 'Save a high-resolution PNG', Image],
+  ...(__MOBILE__
+    ? []
+    : [
+        [
+          'folder',
+          mac ? 'Show in Finder' : 'Show in File Explorer',
+          'Select the saved PDF in its folder',
+          FolderOpen,
+        ],
+      ]),
 ]
 const fields = ['title', 'author', 'subject', 'keywords']
 function fileLink(data, type, filename) {
@@ -46,7 +58,16 @@ function safePDF(data) {
 }
 // Operate on the current viewer session so edits, permissions and history are respected.
 // Exports never replace the open document. Building an archive has a fixed memory budget.
-export default function PdfTools({ viewer, pages, close, command, changed, toast, openAdvanced }) {
+export default function PdfTools({
+  viewer,
+  pages,
+  close,
+  command,
+  changed,
+  toast,
+  openAdvanced,
+  saved,
+}) {
   const dialog = useRef(null)
   const [tool, choose] = useState(''),
     [query, search] = useState(''),
@@ -74,6 +95,7 @@ export default function PdfTools({ viewer, pages, close, command, changed, toast
   const maxBytes = (__MOBILE__ ? 24 : 96) * 1024 * 1024
   const supported = {
     advanced: true,
+    folder: saved,
     merge: edit?.canEdit(),
     split: canExtract && pages > 1,
     extract: canExtract,
@@ -87,6 +109,11 @@ export default function PdfTools({ viewer, pages, close, command, changed, toast
     return () => d.close()
   }, [])
   function reset(t) {
+    if (t === 'folder') {
+      close()
+      send('folder')
+      return
+    }
     if (t === 'advanced') {
       openAdvanced()
       return

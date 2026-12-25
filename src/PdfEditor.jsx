@@ -665,6 +665,7 @@ export default function PdfEditor({ file, toast }) {
       {help && <PdfHelp close={() => setHelp(false)} />}
       {tools && (
         <PdfTools
+          saved={!!info.path}
           openAdvanced={openAdvanced}
           viewer={instance.current}
           pages={pages}
