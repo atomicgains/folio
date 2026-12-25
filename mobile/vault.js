@@ -58,20 +58,75 @@ export async function recent() {
   const items = await transact('index', 'readonly', (s) => s('index').getAll())
   return items.sort((a, b) => b.time - a.time)
 }
-export async function openCopy(id) {
-  return unlock('files', id, await read('files', id))
-}
-export async function writeCopy(id, name, data, draft) {
-  const sealed = await seal('files', id, data)
-  await transact(['files', 'index'], 'readwrite', (s) => {
-    s('files').put(sealed, id)
-    s('index').put({ id, name, time: Date.now(), size: data.length, draft }, id)
+// Keep the same database and keys for phones upgraded from earlier releases.
+// A second key in the files store holds at most one previous manual save.
+const previousKey = (id) => [id, 'previous']
+const revision = (entry) => (entry ? entry.version || 'legacy-' + entry.time : null)
+
+// Compare and modify within one transaction. The per-tab queue alone cannot
+// detect a save or deletion in another window. Async crypto runs outside it.
+async function checked(id, expected, mode, apply) {
+  const database = await db()
+  return new Promise((resolve, reject) => {
+    const tx = database.transaction(['files', 'index'], mode)
+    const index = tx.objectStore('index'),
+      files = tx.objectStore('files')
+    const request = index.get(id)
+    let result, problem
+    request.onsuccess = () => {
+      const actual = request.result
+      if (revision(actual) !== revision(expected)) {
+        problem = new Error('This file changed in another window. Reopen it from the file list.')
+        problem.name = 'VersionConflict'
+        tx.abort()
+        return
+      }
+      try {
+        result = apply(index, files, actual)
+      } catch (error) {
+        problem = error
+        tx.abort()
+      }
+    }
+    tx.oncomplete = () => resolve(result?.result)
+    tx.onabort = () => reject(problem || tx.error || Error('Storage unavailable'))
   })
 }
-export async function removeCopy(id) {
-  await transact(['index', 'files'], 'readwrite', (s) => {
-    s('index').delete(id)
-    s('files').delete(id)
+export async function openCopy(record, previous = false) {
+  const { id } = record
+  const payload = await checked(id, record, 'readonly', (_, files) =>
+    files.get(previous ? previousKey(id) : id)
+  )
+  return unlock('files', id, payload)
+}
+export async function writeCopy(record, name, data, draft, unchanged = false) {
+  const id = record?.id || crypto.randomUUID()
+  const sealed = await seal('files', id, data)
+  const next = { id, name, time: Date.now(), size: data.byteLength, draft, version: crypto.randomUUID() }
+  await checked(id, record, 'readwrite', (index, files, old) => {
+    if (old && !old.draft && !unchanged) {
+      // A series of autosaves must not rotate out the last intentional save.
+      const last = files.get(id)
+      last.onsuccess = () => {
+        if (last.result) files.put(last.result, previousKey(id))
+      }
+      next.previous = { name: old.name, time: old.time, size: old.size }
+    } else if (old?.previous) next.previous = old.previous
+    files.put(sealed, id)
+    index.put(next, id)
+  })
+  return next
+}
+export async function renameCopy(record, name) {
+  const next = { ...record, name, version: crypto.randomUUID() }
+  await checked(record.id, record, 'readwrite', (index) => index.put(next, record.id))
+  return next
+}
+export async function removeCopy(record) {
+  await checked(record.id, record, 'readwrite', (index, files) => {
+    index.delete(record.id)
+    files.delete(record.id)
+    files.delete(previousKey(record.id))
   })
 }
 export async function marks(action, id, data) {

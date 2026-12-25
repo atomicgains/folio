@@ -20,7 +20,7 @@ import {
   Play,
   SlidersHorizontal,
 } from 'lucide-react'
-import { send, listen, toBase64, wait, mod, shortcut, mac } from './bridge'
+import { send, listen, toBase64, wait, mod, shortcut, mac, scheduleDraft } from './bridge'
 setHarfBuzzWasmUrl(new URL('harfbuzz.wasm', location.href).href)
 function Button({ icon: Icon, label, tip, onClick, kind, disabled }) {
   return (
@@ -319,15 +319,12 @@ export default function Slides({ file, toast }) {
   const draft = useEffectEvent(() => {
     if (savePending.current || busy || !dirty.current || lastDraft.current === rev.current) return
     try {
-      send('draft', { bytes: bytes(), rev: rev.current })
+      send('draft', { bytes: bytes(), rev: rev.current, session: file.id })
     } catch {
       toast('Recovery copy unavailable. Please save a separate copy.')
     }
   })
-  useEffect(() => {
-    const id = setInterval(draft, 15000)
-    return () => clearInterval(id)
-  }, [])
+  useEffect(() => scheduleDraft(() => draft()), [])
   const receive = useEffectEvent((m) => {
     if (__MOBILE__ && m.type === 'phoneWrite' && editor.current) {
       const ed = editor.current,

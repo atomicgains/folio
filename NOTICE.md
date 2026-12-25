@@ -1,6 +1,6 @@
 # Third-party components
 
-Folio 3.2 embeds the [PdfCraft 0.23.2 web release](https://github.com/storytold/pdfcraft/releases/tag/v0.23.2), copyright 2026 ArtCraft Team and the PdfCraft contributors. The application is provided under MIT or Apache-2.0 terms. The compiled application, scripts, OCR worker and model contents are retained. Folio supplies its own host page and transport compression. The embedded component retains its branding. ArtCraft trademarks remain with their owners. No endorsement is implied.
+Folio 3.3 embeds the [PdfCraft 0.23.2 web release](https://github.com/storytold/pdfcraft/releases/tag/v0.23.2), copyright 2026 ArtCraft Team and the PdfCraft contributors. The application is provided under MIT or Apache-2.0 terms. The compiled application, scripts, OCR worker and model contents are retained. Folio supplies its own host page and transport compression. The embedded component retains its branding. ArtCraft trademarks remain with their owners. No endorsement is implied.
 
 The unmodified Ocrs detection and recognition models by Robert Knight are distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Their attribution, provenance and full licence texts, the PdfCraft NOTICE, licences and dependency attributions are included in the bundled notices. Keep those terms with redistributed copies. PDF assembly for local OCR uses pdf-lib under its MIT licence.
 

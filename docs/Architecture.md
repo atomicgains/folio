@@ -11,6 +11,10 @@
 
 ## Browser host and proofing
 
+Each editor opening has a fresh session ID. The browser rejects late drafts from an earlier session, even when a user returns to the same file. The shared scheduler in `src/bridge.js` requests recovery on a 15-second timer and on visibility loss. It prevents overlapping draft exports.
+
+In `mobile/vault.js`, compare the expected version and write the new file and index in one IndexedDB transaction. Pre-3.3 records use the old timestamp until the first update. A previous manual save uses the array key `[id, 'previous']` in the existing files store. The encrypted bytes retain the original file ID for decryption. Repeated drafts keep that same backup. Stale saves use a fresh ID and encryption operation, while stale renames and deletes fail. Opening the previous version never modifies either stored copy. The browser integration suite checks both tabs offline.
+
 The mobile build substitutes a scoped, in-process channel for the native bridge. `mobile/Mobile.jsx` owns navigation and serialises writes. The editor receives a stable file object, so UI status updates cannot remount it and discard edits. `mobile/files.js` checks incoming files. `mobile/vault.js` keeps sealed payloads and a separate index. `mobile/package.cjs` packages a production web root and creates a content-versioned service worker from `mobile/sw.js`. Never deploy the parent build directory.
 
 `src/Spelling.jsx` checks accepted paragraph text after typing pauses. It yields between batches, reuses dictionary results, cancels stale revisions and maps accepted offsets to view-only proofing ranges. `src/Editor.jsx` holds the live word count and computes detailed statistics when the dialog opens. Print clones hide proofing marks.

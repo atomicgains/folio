@@ -118,7 +118,7 @@ const cost = [...initial].reduce((total, id) => total + bundle.metafile.outputs[
 console.log('Home JS before opening a file:', cost, 'bytes')
 if (!qa && cost > 600000) throw Error('Home exceeds its startup budget. Inspect new imports.')
 let notices =
-  'Folio 3.2 · Third-party notices\n\nFolio combines the following components in a local build. JavaScript and styles are bundled and minified.\n'
+  'Folio 3.3 · Third-party notices\n\nFolio combines the following components in a local build. JavaScript and styles are bundled and minified.\n'
 notices += '\n' + fs.readFileSync('LICENSE', 'utf8') + '\n'
 const names = new Set(['dictionary-en-gb', 'dictionary-en'])
 names.add('tesseract.js-core')
@@ -192,7 +192,7 @@ if (mac) {
     })
   fs.writeFileSync(
     dest + '/package.json',
-    JSON.stringify({ name: 'folio', productName: 'Folio', main: 'main.cjs', version: '3.2.0' })
+    JSON.stringify({ name: 'folio', productName: 'Folio', main: 'main.cjs', version: '3.3.0' })
   )
   fs.mkdirSync(dest + '/assets', { recursive: true })
   for (const f of fs.readdirSync(dest + '/assets'))

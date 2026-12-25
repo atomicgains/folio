@@ -21,8 +21,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly:AssemblyProduct("Folio")]
 [assembly:AssemblyDescription("Folio • Offline DOCX, PPTX and PDF editor")]
 [assembly:AssemblyCompany("Folio Desktop")]
-[assembly:AssemblyVersion("3.2.0.0")]
-[assembly:AssemblyFileVersion("3.2.0.0")]
+[assembly:AssemblyVersion("3.3.0.0")]
+[assembly:AssemblyFileVersion("3.3.0.0")]
 
 namespace Folio
 {
@@ -135,10 +135,16 @@ static class Association
     {
         try
         {
-            if (File.Exists(Installed) &&
-                (String.Equals(Boot.Exe, Installed, StringComparison.OrdinalIgnoreCase) ||
-                 Boot.Hash(File.ReadAllBytes(Installed)) == Boot.Hash(File.ReadAllBytes(Boot.Exe))))
+            if (String.Equals(Boot.Exe, Installed, StringComparison.OrdinalIgnoreCase))
                 return Installed;
+            // Portable copies can exceed 90 MB. Avoid allocating two complete
+            // executables on the UI thread just to identify an installed copy.
+            if (File.Exists(Installed) && new FileInfo(Installed).Length == new FileInfo(Boot.Exe).Length)
+                using (var a = File.OpenRead(Installed))
+                using (var b = File.OpenRead(Boot.Exe))
+                using (var sha = SHA256.Create())
+                    if (sha.ComputeHash(a).SequenceEqual(sha.ComputeHash(b)))
+                        return Installed;
         }
         catch
         {
@@ -149,6 +155,43 @@ static class Association
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Folio.lnk");
     [DllImport("shell32.dll")]
     static extern void SHChangeNotify(uint id, uint flags, IntPtr a, IntPtr b);
+    [DllImport("shlwapi.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    static extern int AssocQueryStringW(uint flags, uint kind, string association, string verb,
+                                        StringBuilder result, ref uint length);
+    // Ask Windows for the effective handler. Registration alone doesn't make
+    // this particular copy of Folio the default. Never change UserChoice.
+    static object Handler(string type)
+    {
+        string label = "Check Windows Settings";
+        bool active = false;
+        try
+        {
+            var executable = new StringBuilder(32768);
+            uint length = (uint)executable.Capacity;
+            if (AssocQueryStringW(0, 2, "." + type, "open", executable, ref length) == 0)
+            {
+                string path = executable.ToString();
+                active = String.Equals(path, AppPath, StringComparison.OrdinalIgnoreCase);
+                string name = Path.GetFileNameWithoutExtension(path);
+                if (active)
+                    label = "Folio · this version";
+                else if (name.Equals("OpenWith", StringComparison.OrdinalIgnoreCase))
+                    label = "Choose an app";
+                else if (name.StartsWith("Folio", StringComparison.OrdinalIgnoreCase))
+                    label = name + " · another copy";
+                else if (name.Length > 0)
+                    label = name.Equals("POWERPNT", StringComparison.OrdinalIgnoreCase) ? "PowerPoint" :
+                            name.Equals("WINWORD", StringComparison.OrdinalIgnoreCase) ? "Word" :
+                            name.Equals("msedge", StringComparison.OrdinalIgnoreCase) ? "Microsoft Edge" : name;
+            }
+        }
+        catch (Exception) { /* A shell lookup must never prevent opening Settings. */ }
+        return new { type, label, active };
+    }
+    public static object[] Handlers()
+    {
+        return new[] { Handler("docx"), Handler("pdf"), Handler("pptx") };
+    }
     static void Set(string path, string name, object value)
     {
         using (var k = Registry.CurrentUser.CreateSubKey(path)) k.SetValue(name, value);
@@ -1060,6 +1103,10 @@ class Desktop : Form
             }
             switch (op)
             {
+            case "fileDefaults":
+                if (draftFile == null)
+                    Post(new { type = "fileDefaults", items = Association.Handlers(), registered = Association.Registered() });
+                break;
             case "open":
                 Open(draftFile != null);
                 break;

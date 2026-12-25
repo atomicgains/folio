@@ -9,6 +9,8 @@ import {
   Presentation,
   File,
   Trash2,
+  Ellipsis,
+  History,
   ChevronRight,
   Plus,
   Download,
@@ -63,6 +65,8 @@ export default function PhoneHome({
   create,
   items,
   resume,
+  restore,
+  exportStored,
   remove,
   offline,
   install,
@@ -70,6 +74,12 @@ export default function PhoneHome({
   closeHelp,
 }) {
   const [more, setMore] = useState(false)
+  const [selected, select] = useState(null)
+  const timestamp = (time) =>
+    new Date(time).toLocaleString(undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    })
   return (
     <main className="phoneHome">
       <div className="homeWrap">
@@ -165,10 +175,10 @@ export default function PhoneHome({
                 </button>
                 <button
                   className="mIcon"
-                  aria-label={'Delete ' + item.name}
-                  onClick={() => remove(item)}
+                  aria-label={'File options for ' + item.name}
+                  onClick={() => select(item)}
                 >
-                  <Trash2 size={18} />
+                  <Ellipsis size={21} />
                 </button>
               </li>
             ))}
@@ -189,6 +199,61 @@ export default function PhoneHome({
             Open-source licences
           </a>
         </footer>
+        {selected && (
+          <Sheet title="File options" close={() => select(null)}>
+            <h3 className="mFileTitle">{selected.name}</h3>
+            <p>
+              {selected.draft ? 'Recovery draft' : 'Saved'} · {timestamp(selected.time)}
+            </p>
+            <button
+              className="mPrimary"
+              onClick={() => {
+                select(null)
+                exportStored(selected, false)
+              }}
+            >
+              <Download size={18} /> Download current copy
+            </button>
+            {selected.previous && (
+              <>
+                <h3 className="mVersion">
+                  <History size={18} /> {selected.draft ? 'Last manual save' : 'Previous save'}
+                </h3>
+                <p>
+                  {timestamp(selected.previous.time)} · {Math.ceil(selected.previous.size / 1024)} KB
+                </p>
+                <button
+                  className="mSecondary"
+                  onClick={() => {
+                    select(null)
+                    restore(selected)
+                  }}
+                >
+                  <FolderOpen size={18} /> Open previous as a copy
+                </button>
+                <button
+                  className="mSecondary"
+                  onClick={() => {
+                    select(null)
+                    exportStored(selected, true)
+                  }}
+                >
+                  <Download size={18} /> Download previous version
+                </button>
+                <p>Opening an earlier version leaves the current file untouched.</p>
+              </>
+            )}
+            <button
+              className="mSecondary mRemove"
+              onClick={() => {
+                select(null)
+                remove(selected)
+              }}
+            >
+              <Trash2 size={17} /> Delete from this device
+            </button>
+          </Sheet>
+        )}
         {closeHelp && (
           <Sheet title="Folio on your phone" close={closeHelp}>
             <h3>Install once</h3>
@@ -213,7 +278,8 @@ export default function PhoneHome({
             </p>
             <p>
               Drafts, file names and saved signatures stay in this browser. Anyone with access to this
-              unlocked session can use them. Use the bin to remove a file and Sign to manage saved
+              unlocked session can use them. Tap the three dots beside a file to download it, open the
+              previous save as a separate copy or delete both versions. Use Sign to manage saved
               signatures.
             </p>
             <button className="mPrimary" onClick={closeHelp}>

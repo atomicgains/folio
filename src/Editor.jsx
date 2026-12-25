@@ -1,4 +1,4 @@
-import { mac, mod, shortcut } from './bridge'
+import { mac, mod, shortcut, scheduleDraft } from './bridge'
 import React, { useState, useRef, useEffect, useEffectEvent, useCallback } from 'react'
 import { DocxEditor, useFonts } from '@docx-editor.dev/react'
 import {
@@ -316,15 +316,12 @@ export default function Editor({ file, toast }) {
     try {
       const buf = await ed.save()
       if (dirty.current && !saving.current && rev === serial.current)
-        send('draft', { rev, bytes: toBase64(buf) })
+        send('draft', { rev, bytes: toBase64(buf), session: file.id })
     } catch {
       toast(shortcut('Recovery copy unavailable. Save your work using Ctrl + S.'))
     }
   })
-  useEffect(() => {
-    const timer = setInterval(() => draft(), 15000)
-    return () => clearInterval(timer)
-  }, [])
+  useEffect(() => scheduleDraft(() => draft()), [])
   async function print(pdf) {
     if (printing || !ed) return
     setPrinting(true)

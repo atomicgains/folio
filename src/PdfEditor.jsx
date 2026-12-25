@@ -1,4 +1,4 @@
-import { mac, mod, shortcut } from './bridge'
+import { mac, mod, shortcut, scheduleDraft } from './bridge'
 import PdfTools from './PdfTools'
 import AdvancedPdf from './AdvancedPdf'
 import React, { useEffect, useEffectEvent, useRef, useState } from 'react'
@@ -303,7 +303,7 @@ export default function PdfEditor({ file, toast }) {
     try {
       const data = await bytes()
       if (dirty.current && !working.current && n === serial.current)
-        send('draft', { rev: n, bytes: data })
+        send('draft', { rev: n, bytes: data, session: file.id })
     } catch {
       toast(shortcut('Recovery copy unavailable. Save a copy using Ctrl + Shift + S.'))
     }
@@ -335,10 +335,7 @@ export default function PdfEditor({ file, toast }) {
     }
   })
   useEffect(() => listen((m) => receive(m)), [])
-  useEffect(() => {
-    const t = setInterval(() => draft(), 15000)
-    return () => clearInterval(t)
-  }, [])
+  useEffect(() => scheduleDraft(() => draft()), [])
   const invokeSave = useEffectEvent((as) => save(as))
   async function command(id) {
     try {
