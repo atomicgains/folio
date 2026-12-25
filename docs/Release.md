@@ -8,6 +8,10 @@ Follow [the build instructions](../README.md). Use the package lockfile, a fresh
 
 The release workflow collects four artifacts from a single successful main build. Each Mac job checks the runner CPU, builds only its native architecture, verifies its bundle and launches the extracted ZIP. The Apple silicon artifact comes from `macos-15`, and the Intel artifact comes from `macos-15-intel`. A launch test does not establish notarization or interactive editing coverage.
 
+For 3.3 the Apple silicon runner [launched the exact ZIP in pull request 8](https://github.com/atomicgains/folio-docx-pdf-pptx-reader-editor/actions/runs/51763765687/job/160024780826). GitHub subsequently reported a shortage of hosted ARM runners. The package planning job can carry that ZIP forward after checking the repository, successful run, commit, artifact identity and both SHA-256 digests. It verifies the Mac bundle again. The source fingerprint covers every tracked file, path and mode except this release guide and the scheduling workflow. The published package must match the native-tested ZIP byte for byte.
+
+Changed inputs or an unavailable artifact select a fresh native build. A digest or bundle verification failure stops the workflow. Remove the 3.3-specific promotion step and restore the three-platform matrix during the next version bump. Never change the pinned hashes to silence a mismatch.
+
 ```sh
 npm test
 npm audit
