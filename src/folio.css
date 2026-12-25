@@ -561,6 +561,32 @@ time,
 .settings .primary {
   margin-right: 18px;
 }
+.handlerList {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 12px;
+  margin: 14px 0;
+}
+.handlerList:empty {
+  display: none;
+}
+.handlerList div,
+.handlerList span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 9px;
+  overflow-wrap: anywhere;
+}
+.handlerList div {
+  padding: 10px 15px;
+}
+.handlerList div + div {
+  border-top: 1px solid var(--line);
+}
+.handlerList .isDefault {
+  color: var(--accent);
+}
 .settings p,
 .note,
 .dialog p {

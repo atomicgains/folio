@@ -4,6 +4,29 @@ const win = __MOBILE__ ? require('../mobile/channel').channel : window.folioHost
 export function send(type, props = {}) {
   win.postMessage({ type, ...props })
 }
+// Mobile browsers can suspend timers as soon as the user switches apps.
+// Start a best-effort snapshot while hidden, and avoid overlapping exports.
+export function scheduleDraft(snapshot) {
+  let running = false
+  async function tick() {
+    if (running) return
+    running = true
+    try {
+      await snapshot()
+    } finally {
+      running = false
+    }
+  }
+  const hidden = () => {
+    if (document.hidden) tick()
+  }
+  const timer = setInterval(tick, 15000)
+  document.addEventListener('visibilitychange', hidden)
+  return () => {
+    clearInterval(timer)
+    document.removeEventListener('visibilitychange', hidden)
+  }
+}
 export function listen(fn) {
   if (mac || __MOBILE__) return win.subscribe(fn)
   const cb = (e) => fn(e.data)

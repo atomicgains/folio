@@ -42,6 +42,16 @@ async function run(m) {
     await wait(450)
     await shot('home')
     log('home', document.body.innerText)
+    if (!window.folioHost) {
+      const nav = document.querySelectorAll('.rail nav button')
+      nav[2].click()
+      for (let n = 0; n < 60 && !document.querySelector('.handlerList div'); n++) await wait(100)
+      const types = [...document.querySelectorAll('.handlerList b')].map((el) => el.textContent)
+      if (types.join(',') !== 'DOCX,PDF,PPTX') throw Error('Windows file defaults unavailable')
+      log('WINDOWS DEFAULTS OK', types)
+      nav[0].click()
+      await wait(200)
+    }
     document.querySelector('.preview').click()
     return
   }

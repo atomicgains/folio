@@ -1,8 +1,8 @@
-# Folio 3.2 user guide
+# Folio 3.3 user guide
 
 ## Get started
 
-**Windows.** Run the Folio executable from a permanent folder. The GitHub download is named `Folio-3.2-Windows-x64.exe`. Windows x64 needs the Edge WebView2 Runtime and .NET Framework 4.8. A local build may show an unknown-publisher warning. Check its origin and checksum first. If Folio is already installed, launch it from Start. Close earlier versions after saving your work.
+**Windows.** Run the Folio executable from a permanent folder. The GitHub download is named `Folio-3.3-Windows-x64.exe`. Windows x64 needs the Edge WebView2 Runtime and .NET Framework 4.8. A local build may show an unknown-publisher warning. Check its origin and checksum first. If Folio is already installed, launch it from Start. Close earlier versions after saving your work.
 
 **Mac.** In the Apple menu choose About This Mac. Choose the Apple silicon ZIP for an Apple chip such as M1 or later, or the Intel ZIP for an Intel processor. Transfer the ZIP intact to the Mac. Double-click the ZIP in Finder and drag Folio.app to Applications. Open it from Applications. macOS 13 or newer is required.
 
@@ -15,9 +15,15 @@ The Mac build is ad hoc signed and has no Apple notarization. macOS may block th
 3. Tap **Open a file**, select a downloaded DOCX, PPTX or PDF up to 24 MiB, or start from a template. Swipe toolbars horizontally to see more controls. The keyboard button opens a native text area for inserting document text or editing speaker notes. Tap **Apply text** to commit.
 4. Tap **Save**, then **Download a copy** or **Share or save to Files** when available. The file you originally selected stays unchanged. Keep an exported copy outside Folio. Browser storage and recovery drafts can disappear when site data is cleared or storage is low. Remove individual working copies from the home screen.
 
+Under **On this device**, tap **…** beside a file for **File options**. Download the current file, download the previous version or choose **Open previous as a copy**. Saving that restored copy creates another file. A recovery draft keeps your last manual save available. Each document can have one previous version. Deleting the item removes both versions from the browser.
+
+If two windows save different changes, the later window keeps a separate file marked **(conflict copy)**. Compare the documents before removing either one. An older copy can contain information you removed from the latest version.
+
 The phone version is a web app. It cannot set itself as your phone’s default file handler. Use the desktop app for native file associations. Offline access requires a browser that supports service workers.
 
 ## Make Folio the default
+
+Open **Settings → Windows integration** to see the current Windows apps. A check mark means Windows points to this Folio executable. **Another copy** means Windows opens a different Folio executable, which may be older. The list refreshes when you switch back from Windows Settings.
 
 **Mac.** Select a sample file in Finder and press ⌘I. Under **Open with**, choose Folio, click **Change All**, then confirm. Repeat for .docx, .pptx and .pdf as desired. See [Apple’s guide](https://support.apple.com/en-nz/guide/mac-help/mh35597/mac).
 
@@ -78,7 +84,9 @@ Choose a template or create a blank document. Use Insert for pictures, tables an
 
 ## Local storage and recovery
 
-Folio snapshots changed documents about every 15 seconds. After an interruption, choose **Saved copies** on Home. Open the desired version and choose Save As. Discarding changes on close removes that session's recovery copy. Folio keeps up to five earlier versions per document and 100 previous versions overall. Recovery is best effort. Save work regularly.
+Folio tries to save a draft when it moves into the background. A phone can suspend the app before it finishes. Save important edits explicitly and download a file outside the browser.
+
+On desktop, Folio snapshots changed documents about every 15 seconds. After an interruption, choose **Saved copies** on Home. Open the desired version and choose Save As. Discarding changes on close removes that session's recovery copy. Folio keeps up to five earlier versions per document and 100 previous versions overall. Recovery is best effort. Save work regularly.
 
 **Settings → Storage folder** opens the local profile. Clearing the recent list leaves files and backups intact. Recovery files, previous versions and recent paths are ordinary local data. Protect your computer account and use disk encryption when handling sensitive information.
 

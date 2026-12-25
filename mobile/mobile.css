@@ -448,6 +448,22 @@ body {
   font-size: 16px;
   margin-bottom: 6px;
 }
+.sheetMobile .mVersion {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+  margin-top: 21px;
+}
+.sheetMobile .mFileTitle {
+  overflow-wrap: anywhere;
+}
+.sheetMobile .mRemove {
+  color: #a72c38;
+  background: #fff2f2;
+  margin-top: 18px;
+}
 .sheetMobile p {
   font-size: 14px;
   line-height: 1.5;

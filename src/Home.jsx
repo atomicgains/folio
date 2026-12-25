@@ -24,7 +24,7 @@ import {
   Archive,
   Check,
 } from 'lucide-react'
-import { send } from './bridge'
+import { send, listen } from './bridge'
 const templates = [
   ['blank', 'Blank document', '', ''],
   ['letter', 'Letter', 'Your name', 'blue'],
@@ -199,6 +199,20 @@ function FileList({ data, copies }) {
 }
 function Settings({ registered }) {
   const [license, setLicense] = useState('')
+  const [defaults, setDefaults] = useState(null)
+  useEffect(() => {
+    if (mac) return
+    const refresh = () => send('fileDefaults')
+    const off = listen((reply) => {
+      if (reply.type === 'fileDefaults') setDefaults(reply)
+    })
+    refresh()
+    window.addEventListener('focus', refresh)
+    return () => {
+      window.removeEventListener('focus', refresh)
+      off()
+    }
+  }, [])
   return (
     <div className="settings">
       <h1>Settings</h1>
@@ -213,6 +227,17 @@ function Settings({ registered }) {
       ) : (
         <>
           <h2>Windows integration</h2>
+          <section className="handlerList" aria-label="Current Windows defaults" aria-live="polite">
+            {defaults?.items.map(({ type, label, active }) => (
+              <div key={type} className={active ? 'isDefault' : ''}>
+                <b>{type.toUpperCase()}</b>
+                <span>
+                  {active && <Check size={15} />}
+                  {label}
+                </span>
+              </div>
+            ))}
+          </section>
           <p>
             Choose Folio for .docx, .pptx or .pdf in Default Apps. You can also right-click a document in
             Explorer, select Open with, choose Folio and click Always.
@@ -221,7 +246,7 @@ function Settings({ registered }) {
             <Monitor size={17} />
             Open Default Apps <ArrowUpRight size={15} />
           </button>
-          {registered && (
+          {(defaults?.registered ?? registered) && (
             <button className="linkBtn" onClick={() => send('unregister')}>
               Remove Windows integration
             </button>
@@ -246,7 +271,7 @@ function Settings({ registered }) {
       <Shortcuts />
       <h2>About Folio</h2>
       <p>
-        Folio 3.2 for {mac ? 'macOS' : 'Windows x64'}. Word and PowerPoint editing use EigenPal editors.
+        Folio 3.3 for {mac ? 'macOS' : 'Windows x64'}. Word and PowerPoint editing use EigenPal editors.
         PDF editing uses EmbedPDF. Saved signature libraries use{' '}
         {mac ? 'macOS Keychain protection' : 'Windows Data Protection'}. Complex layouts and unavailable
         fonts can look different in other editors. Save a copy when layout is critical.

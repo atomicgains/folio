@@ -10,17 +10,21 @@ This is a public beta. Keep a copy of important files. Windows may show an unkno
 
 ## On your phone
 
+In **On this device**, tap **…** beside a file to download the current version or open the previous save as a new copy. When two tabs edit the same file, Folio keeps both versions. In Advanced PDF, use **File → Save → Keep on device** for a separate PDF in your list.
+
 Open [Folio Mobile](https://atomicgains.github.io/folio-docx-pdf-pptx-reader-editor/) in Safari on iPhone or Chrome on Android. Use **Add to Home Screen** or **Install app**. Launch the installed app once while connected, then wait for **Offline ready**. Use **Save → Download a copy** to keep your changes in Files. [Phone instructions](docs/Guide.md#iphone-and-android)
 
 ## On your computer
+
+In **Settings → Windows integration**, check which app will open DOCX, PDF and PPTX files. A check mark means this copy of Folio is the default. Choose **Open Default Apps** to change it in Windows.
 
 Open [Releases](https://github.com/atomicgains/folio-docx-pdf-pptx-reader-editor/releases) and choose the file for your computer under **Assets**. The source code archives are for developers.
 
 | Platform | File | Getting started |
 | --- | --- | --- |
-| Windows x64 | `Folio-3.2-Windows-x64.exe` | Keep the executable in a permanent folder. Open it and select **Make Folio the default** to register it. |
-| Mac with Apple silicon | `Folio-3.2-macOS-Apple-Silicon.zip` | Expand the ZIP in Finder and move Folio.app to Applications. |
-| Mac with Intel | `Folio-3.2-macOS-Intel.zip` | Expand the ZIP in Finder and move Folio.app to Applications. |
+| Windows x64 | `Folio-3.3-Windows-x64.exe` | Keep the executable in a permanent folder. Open it and select **Make Folio the default** to register it. |
+| Mac with Apple silicon | `Folio-3.3-macOS-Apple-Silicon.zip` | Expand the ZIP in Finder and move Folio.app to Applications. |
+| Mac with Intel | `Folio-3.3-macOS-Intel.zip` | Expand the ZIP in Finder and move Folio.app to Applications. |
 
 Windows uses .NET Framework 4.8 and the Microsoft Edge WebView2 Runtime. The Mac build includes Electron and targets macOS 13 or newer. Check **Apple menu → About This Mac** for the processor. The Mac builds use ad hoc signatures without a Developer ID or Apple notarization. The Windows executable has no publisher certificate. Read [the installation guide](docs/Guide.md) before using a downloaded build.
 

@@ -1,5 +1,13 @@
 # Changes
 
+## 3.3.0 beta 1
+
+- Keep one earlier manual save on phones. Recovery drafts and repeated downloads leave it available. Open it as a separate copy or download it from the file menu.
+- Protect concurrent edits. A stale tab saves a conflict copy instead of replacing a newer version. Stale delete and rename requests are refused.
+- Try to save a recovery draft when the app goes into the background. Ignore late drafts from an earlier session.
+- Save Advanced PDF output directly to the device library as a separate PDF.
+- Show the Windows app associated with each document type, including older Folio executables. Compare portable and installed executables without loading both files into memory.
+
 ## 3.2.0 beta 1
 
 - Embedded the offline PdfCraft workbench with an explicit copy and download flow.

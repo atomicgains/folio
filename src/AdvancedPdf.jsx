@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Download } from 'lucide-react'
+import { ArrowLeft, Download, Save } from 'lucide-react'
 import { listen, send } from './bridge'
 
 // PdfCraft owns a separate working copy. Even when it opens additional tabs,
@@ -13,6 +13,8 @@ export default function AdvancedPdf({ source, close }) {
   const [error, fail] = useState(''),
     [output, setOutput] = useState(null),
     [confirm, ask] = useState(false)
+  const [keeping, setKeeping] = useState(false)
+  const [kept, setKept] = useState(null)
   function leave() {
     if (changed.current) ask(true)
     else close()
@@ -52,6 +54,7 @@ export default function AdvancedPdf({ source, close }) {
       if (e.detail?.dirty) {
         changed.current = true
         setOutput(null)
+        setKept(null)
         message('Unsaved changes · Use File → Save here')
       }
     }
@@ -96,6 +99,21 @@ export default function AdvancedPdf({ source, close }) {
     setTimeout(() => URL.revokeObjectURL(link.href), 60000)
     message('Confirm your copy was saved before leaving')
   }
+  async function keepCopy() {
+    if (!__MOBILE__ || keeping || !output) return
+    setKeeping(true)
+    try {
+      const { validate } = require('../mobile/files')
+      const { writeCopy } = require('../mobile/vault')
+      validate(output.bytes, 'pdf')
+      await writeCopy(undefined, output.name, output.bytes, false)
+      setKept(output)
+    } catch {
+      message('Could not keep a device copy. Use Download PDF instead.')
+    } finally {
+      setKeeping(false)
+    }
+  }
   return (
     <dialog
       ref={dialog}
@@ -103,18 +121,25 @@ export default function AdvancedPdf({ source, close }) {
       aria-label="Advanced PDF"
       onCancel={(e) => {
         e.preventDefault()
-        leave()
+        if (!keeping) leave()
       }}
     >
       <div className="advBar">
-        <button className="secondary" onClick={leave}>
+        <button className="secondary" disabled={keeping} onClick={leave}>
           <ArrowLeft size={16} />
           Back to Folio
         </button>
         <div>
           <b>Advanced PDF · PdfCraft</b>
-          <small role="status">{notice}</small>
+          <small role="status">
+            {output && kept === output ? 'Separate copy saved · Find it under On this device' : notice}
+          </small>
         </div>
+        {__MOBILE__ && output && (
+          <button className="secondary" disabled={keeping || kept === output} onClick={keepCopy}>
+            <Save size={16} /> {keeping ? 'Saving…' : kept === output ? 'Copy saved' : 'Keep on device'}
+          </button>
+        )}
         {output && (
           <button className="primary" onClick={download}>
             <Download size={16} />
@@ -136,8 +161,10 @@ export default function AdvancedPdf({ source, close }) {
           <section className="dialog" role="alertdialog" aria-label="Leave Advanced PDF">
             <h2>Keep your changes?</h2>
             <p>
-              Use File → Save and download your PDF before leaving. Returning to Folio closes all
-              advanced tabs and leaves your original document unchanged.
+              {output && kept === output
+                ? 'This copy is saved on your device. '
+                : 'Use File → Save and keep a copy before leaving. '}
+              Returning to Folio closes all advanced tabs and leaves your original document unchanged.
             </p>
             <button className="primary" autoFocus onClick={() => ask(false)}>
               Keep editing

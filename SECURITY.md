@@ -25,6 +25,8 @@ OCR runs in a local worker. Exports can contain sensitive recognized text or a r
 
 ## What remains exposed
 
+On phones, the local browser library retains up to one previous manual save per document. It uses the same encrypted storage as the current copy. Names, sizes and timestamps are visible in the local index. Deleting an item removes both records. Separate conflict copies, restored copies, advanced exports and downloads must be managed separately.
+
 Documents, recent paths, application caches, previous versions, recovery copies and exported files may be readable under the local account. Files are under the FolioWriter profile on Windows or the Folio Application Support folder on Mac. Use **Settings → Storage folder** to inspect them. Deleting a saved signature or applying a redaction leaves old versions intact. Disk encryption and a locked session matter.
 
 The editor can load saved marks while the session is unlocked. A placed signature can be copied. A valid document may contain hyperlinks, metadata, hidden slides, attached content or embedded objects. Treat unfamiliar documents with care. The engine does not sanitize files for redistribution. Verify redactions and review saved copies before sharing.

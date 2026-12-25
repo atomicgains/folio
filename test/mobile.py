@@ -105,7 +105,63 @@ def run(engine, url):
             assert b"Document written on a phone" in z.read("word/document.xml")
         page.locator(".mFiles li button").first.tap()
         page.get_by_text("5 words", exact=True).first.wait_for()
+        # Keep an older session open. Saving it after the first tab changes
+        # must produce a separate copy, even with the origin unavailable.
+        other = context.new_page()
+        other.goto(url)
+        other.locator(".mFiles li button").first.tap()
+        other.get_by_text("5 words", exact=True).first.wait_for()
+        type_text("Type text", "First revision. ")
+        page.get_by_text("Draft on device", exact=True).wait_for(timeout=42000)
+        with ZipFile(save("revision.docx")) as z:
+            assert b"First revision." in z.read("word/document.xml")
+        # Downloading an unchanged file again must not rotate away its backup.
+        page.locator(".mFiles li button").first.tap()
+        page.locator(".docx-page").filter(has_text="First revision.").first.wait_for()
+        with ZipFile(save("revision-again.docx")) as z:
+            assert b"First revision." in z.read("word/document.xml")
+        options = page.get_by_role("button", name="File options for Blank document.docx", exact=True)
+        options.tap()
+        page.get_by_text("Previous save", exact=True).wait_for()
+        shot("versions")
+        press("Download previous version")
+        with page.expect_download() as capture:
+            press("Download a copy")
+        previous = path / "previous.docx"
+        capture.value.save_as(previous)
+        with ZipFile(previous) as z:
+            xml = z.read("word/document.xml")
+            assert b"Document written on a phone" in xml and b"First revision." not in xml
+        options.tap()
+        press("Open previous as a copy")
+        page.get_by_text("5 words", exact=True).first.wait_for()
+        page.locator(".mobileBar b").filter(has_text="(restored)").wait_for()
         press("Back to files")
+        other.bring_to_front()
+        other.get_by_role("button", name="Type text", exact=True).tap()
+        other.get_by_label("Text to apply").fill("Independent edit. ")
+        other.get_by_role("button", name="Apply text", exact=True).tap()
+        other.get_by_text("Unsaved changes",exact=True).first.wait_for()
+        other.locator(".phoneSave").tap()
+        other.get_by_text("Another window changed this file.", exact=False).wait_for()
+        other.get_by_role("button", name="Keep on this device").tap()
+        other.get_by_role("button", name="Back to files").tap()
+        other.locator(".mFiles b").filter(has_text="(conflict copy)").wait_for()
+        assert other.locator(".mFiles li").count()==2
+        other.close()
+        page.bring_to_front()
+        page.reload()
+        ready()
+        options.tap()
+        press("Download current copy")
+        with page.expect_download() as capture:
+            press("Download a copy")
+        latest = path / "latest.docx"
+        capture.value.save_as(latest)
+        with ZipFile(latest) as z:
+            xml = z.read("word/document.xml")
+            assert b"First revision." in xml and b"Independent edit." not in xml
+        print(engine.name, "PASS autosave, prior version, restore, download and concurrent save", flush=True)
         print(engine.name, "PASS offline Word edit, download and reopen", flush=True)
 
         picker = page.locator('input[aria-label="Choose a file"]')
@@ -154,6 +210,8 @@ def run(engine, url):
         assert any(a.get_object().get("/Subtype")=="/Link" for a in checked.pages[0]["/Annots"])
         assert checked.root_object["/OCProperties"]["/OCGs"][0].get_object()["/Name"]=="Agenda notes"
         print(engine.name,"PASS nested outline, attachment, named destination, link and layer",flush=True)
+        press("Keep on device")
+        page.get_by_text("Copy saved",exact=True).wait_for()
         press("Back to Folio")
         press("Leave this copy")
         print(engine.name, "PASS offline advanced PDF handoff, edited field and export",flush=True)
@@ -232,6 +290,14 @@ def run(engine, url):
         assert reviewed.metadata.title == "Updated test title"
         assert len(reviewed.pages) == 3
         print(engine.name, "PASS offline PDF form fill and export", flush=True)
+        page.locator(".mFiles li").filter(has_text="-advanced.pdf").locator(".mIcon").tap()
+        press("Download current copy")
+        with page.expect_download() as capture:
+            press("Download a copy")
+        stored = path / "stored-advanced.pdf"
+        capture.value.save_as(stored)
+        assert stored.read_bytes() == advanced.read_bytes()
+        print(engine.name, "PASS separate on-device advanced PDF is byte-identical", flush=True)
 
         picker.set_input_files({"name": "bad.docx", "mimeType": "application/octet-stream", "buffer": b"bad file data"})
         page.locator(".toast").wait_for()
