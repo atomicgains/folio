@@ -69,7 +69,7 @@ def verify_archive(data, metadata):
 def verify(file):
     if not __debug__:
         raise RuntimeError("Assertions must be enabled")
-    cpu = 0x0100000c if "Apple silicon" in str(file) else 0x01000007
+    cpu = 0x0100000c if "apple silicon" in Path(file).name.lower().replace("-", " ") else 0x01000007
     with zipfile.ZipFile(file) as z:
         assert z.testzip() is None
         root = "Folio.app/Contents/"
