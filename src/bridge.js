@@ -1,11 +1,11 @@
 // Both hosts use the same message protocol. No Node or filesystem object reaches the editor.
 export const mac = !!window.folioHost
-const win = window.folioHost || window.chrome.webview
+const win = __MOBILE__ ? require('../mobile/channel').channel : window.folioHost || window.chrome.webview
 export function send(type, props = {}) {
   win.postMessage({ type, ...props })
 }
 export function listen(fn) {
-  if (mac) return win.subscribe(fn)
+  if (mac || __MOBILE__) return win.subscribe(fn)
   const cb = (e) => fn(e.data)
   win.addEventListener('message', cb)
   return () => win.removeEventListener('message', cb)

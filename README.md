@@ -1,38 +1,44 @@
-# Folio Docx, PDF & PPTX editor (Free and Open Source for Windows and Mac)
+# Folio Docx, PDF & PPTX Reader and Editor
 
-Open a Word document, PDF or PowerPoint presentation from File Explorer or Finder. Edit it offline and save it in its original format. Folio works without an account or a cloud conversion service.
+Folio is a free, open-source DOCX editor, PDF editor and PPTX editor for Windows, Mac, iPhone and Android. Read and edit Word documents, sign PDFs and present PowerPoint slides offline. Files stay on your device. No account is required.
 
-**[Download Folio 3.0 beta](https://github.com/atomicgains/folio/releases) · [Read the guide](docs/Guide.md) · [Make Folio your default editor](docs/Guide.md#make-folio-the-default)**
+**[Open on your phone](https://atomicgains.github.io/folio-docx-pdf-pptx-reader-editor/) · [Download for Windows or Mac](https://github.com/atomicgains/folio-docx-pdf-pptx-reader-editor/releases) · [Read the guide](docs/Guide.md) · [Make Folio your default editor](docs/Guide.md#make-folio-the-default)**
 
-This is a public beta. Keep a copy of important files. Windows may show an unknown publisher warning. The Mac builds still need testing on a Mac and have no Apple notarization.
+This is a public beta. Keep a copy of important files. Windows may show an unknown publisher warning. Mac builds have no Apple notarization.
 
 ![Folio showing an editable presentation with a slide rail and speaker notes](docs/presentation.png)
 
-## Install Folio
+## On your phone
 
-Open [Releases](https://github.com/atomicgains/folio/releases) and choose the file for your computer under **Assets**. The source code archives are for developers.
+Open [Folio Mobile](https://atomicgains.github.io/folio-docx-pdf-pptx-reader-editor/) in Safari on iPhone or Chrome on Android. Use **Add to Home Screen** or **Install app**. Launch the installed app once while connected, then wait for **Offline ready**. Use **Save → Download a copy** to keep your changes in Files. [Phone instructions](docs/Guide.md#iphone-and-android)
+
+## On your computer
+
+Open [Releases](https://github.com/atomicgains/folio-docx-pdf-pptx-reader-editor/releases) and choose the file for your computer under **Assets**. The source code archives are for developers.
 
 | Platform | File | Getting started |
 | --- | --- | --- |
-| Windows x64 | `Folio-3.0-Windows-x64.exe` | Keep the executable in a permanent folder. Open it and select **Make Folio the default** to register it. |
-| Mac with Apple silicon | `Folio-3.0-macOS-Apple-Silicon.zip` | Expand the ZIP in Finder and move Folio.app to Applications. |
-| Mac with Intel | `Folio-3.0-macOS-Intel.zip` | Expand the ZIP in Finder and move Folio.app to Applications. |
+| Windows x64 | `Folio-3.1-Windows-x64.exe` | Keep the executable in a permanent folder. Open it and select **Make Folio the default** to register it. |
+| Mac with Apple silicon | `Folio-3.1-macOS-Apple-Silicon.zip` | Expand the ZIP in Finder and move Folio.app to Applications. |
+| Mac with Intel | `Folio-3.1-macOS-Intel.zip` | Expand the ZIP in Finder and move Folio.app to Applications. |
 
-Windows uses .NET Framework 4.8 and the Microsoft Edge WebView2 Runtime. The Mac build includes Electron and targets macOS 13 or newer. Check **Apple menu → About This Mac** for the processor. The initial Mac builds were packaged and integrity-checked on Windows and still need native Mac testing. They use ad hoc signatures without a Developer ID or Apple notarization. The Windows executable has no publisher certificate. Read [the installation guide](docs/Guide.md) before using a downloaded build.
+Windows uses .NET Framework 4.8 and the Microsoft Edge WebView2 Runtime. The Mac build includes Electron and targets macOS 13 or newer. Check **Apple menu → About This Mac** for the processor. The Mac builds use ad hoc signatures without a Developer ID or Apple notarization. The Windows executable has no publisher certificate. Read [the installation guide](docs/Guide.md) before using a downloaded build.
 
 ## What you can do
 
-- **DOCX** — Write from scratch or use a template, style paragraphs, insert images and tables, find and replace, check spelling in UK or US English and export to PDF.
+- **DOCX** — Write, format, insert pictures and tables, find and replace text and export to PDF. Folio underlines spelling mistakes in UK or US English as you type. Select **Word count** for document and selection statistics.
 - **PPTX** — Edit text, pictures, shapes, tables and notes. Insert charts, set transitions, organise slides, present, export one slide as PNG or print a deck to PDF.
-- **PDF** — Fill forms, add text, replace a short selection, annotate, redact, reorganise pages and place saved signatures or initials.
+- **PDF** — Fill and sign forms, replace short text, annotate, redact, combine, split, extract pages, edit properties and recognise text on a scanned English page. See [PDF tools and limits](docs/PDF-tools.md).
 
-Folio keeps recent paths, recovery files and previous versions on the local computer. The signature library uses the operating system's encryption service. Saved documents and recovery files can contain signatures in readable form.
+Folio keeps desktop versions and recovery files locally. Desktop signature libraries use the operating system's encryption service. On a phone, the browser stores working copies and saved marks. Exported documents may contain readable signatures.
 
-![Folio Home with document and presentation templates](docs/home.png)
+![Automatic spelling suggestions and live word count on Windows](docs/spelling.png)
+
+<p align="center"><img src="docs/home.png" width="30%" alt="Phone home screen"> <img src="docs/word-count.png" width="30%" alt="Document and selection counts"> <img src="docs/mobile-slides.png" width="30%" alt="Editing a presentation on a phone"></p>
 
 ## Compatibility
 
-The input limit is 64 MiB. Start with a copy of an important file. Fonts, complex layouts, embedded objects, advanced animation, charts and unsupported Office features can render or save differently. PPTX PDF export creates one image per slide, including hidden slides. Folio does not run Office macros or provide OCR. PDF signatures are visual marks without certificate-based identity protection. See [the full guide](docs/Guide.md) for details.
+The input limit is 64 MiB on desktop and 24 MiB on phones. Start with a copy of an important file. Fonts, complex layouts, embedded objects, advanced animation, charts and unsupported Office features can render or save differently. PPTX PDF export creates one image per slide, including hidden slides. Folio does not run Office macros. Review OCR output for errors. PDF signatures are visual marks without certificate-based identity protection. See [the full guide](docs/Guide.md) for details.
 
 ## Build from source
 
@@ -67,10 +73,16 @@ python tools/package_mac.py --arch both
 
 The two ZIPs appear under `build/release/`. Use `--arch arm64` or `--arch x64` for a single build. Native builds use Apple's codesign tool. See [release checks](docs/Release.md) for testing, cross-build details, signing and distribution.
 
+### Mobile and self-hosting
+
+Install the Python requirements, run `npm ci --ignore-scripts`, `python src/assets.py` and `npm run build:mobile`. Serve only `build/phone/` over HTTPS or loopback. Use a dedicated origin if possible. The release ZIP also contains the static site. Opening index.html directly from a file manager cannot install the offline cache.
+
 ## Contribute
 
 Start with the [code map](docs/Architecture.md) and [contributing guide](CONTRIBUTING.md). See [security and privacy](SECURITY.md) before sharing a report. Please use synthetic files when reporting issues.
 
-## Licence
+## Commercial use and licence
 
-Folio's own code is released under the [ISC licence](LICENSE). Third-party editors, runtimes, fonts, dictionaries and other components retain their own terms. See [third-party notices](NOTICE.md).
+You can use Folio commercially, fork it, modify it, sell copies and include its code in open-source or closed-source products. The [ISC licence](LICENSE) lets you do this without paying us or asking for permission. Keep the copyright and permission notices in every copy.
+
+The ISC licence covers Folio's own code. Third-party editors, runtimes, fonts, dictionaries and other components retain their own terms. Keep the applicable [third-party notices](NOTICE.md) with your distribution.

@@ -4,6 +4,9 @@ const esbuild = require('esbuild'),
   cp = require('child_process')
 const mac = process.argv.includes('--mac')
 const qa = process.argv.includes('--qa')
+const mobile = process.argv.includes('--mobile')
+if (mobile && (mac || qa)) throw Error('Mobile must be built separately.')
+const target = mobile ? ['safari17', 'chrome120'] : 'chrome120'
 const assets = 'build/assets/'
 fs.mkdirSync(assets, { recursive: true })
 // Only remove earlier compiled chunks from this build directory.
@@ -31,6 +34,16 @@ for (const [name, pkg] of [
 }
 
 const copy = (file, n) => fs.copyFileSync(file, assets + n)
+// Recognize scans without fetching code, models or document text from a CDN.
+// Expand the model here so static hosts cannot transparently decompress it twice.
+copy('node_modules/tesseract.js/dist/worker.min.js', 'ocr-worker.js')
+copy('node_modules/tesseract.js-core/tesseract-core-lstm.wasm.js', 'ocr-core.js')
+fs.writeFileSync(
+  assets + 'eng.traineddata',
+  require('node:zlib').gunzipSync(
+    fs.readFileSync('node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz')
+  )
+)
 copy('src/index.html', 'index.html')
 copy('node_modules/@docx-editor.dev/core/dist/harfbuzz.wasm', 'harfbuzz.wasm')
 for (const [code, name] of [
@@ -46,7 +59,7 @@ const pdfBundle = esbuild.buildSync({
   entryPoints: [pdfDir + 'embedpdf.js'],
   bundle: true,
   platform: 'browser',
-  target: 'chrome120',
+  target,
   format: 'esm',
   legalComments: 'inline',
   write: false,
@@ -68,7 +81,7 @@ fs.writeFileSync(
       minify: true,
       legalComments: 'inline',
       format: 'esm',
-      target: 'chrome120',
+      target,
     }).code
 )
 const bundle = esbuild.buildSync({
@@ -79,12 +92,12 @@ const bundle = esbuild.buildSync({
   chunkNames: 'chunk-[hash]',
   format: 'esm',
   platform: 'browser',
-  target: 'chrome120',
+  target,
   legalComments: 'inline',
   outdir: assets,
   minify: true,
   metafile: true,
-  define: { __QA__: String(qa), 'process.env.NODE_ENV': '"production"' },
+  define: { __QA__: String(qa), __MOBILE__: String(mobile), 'process.env.NODE_ENV': '"production"' },
   loader: { '.woff2': 'dataurl', '.svg': 'dataurl', '.png': 'dataurl', '.wasm': 'binary' },
 })
 // Fail closed if a new static import accidentally preloads a whole editor on Home.
@@ -100,9 +113,13 @@ const cost = [...initial].reduce((total, id) => total + bundle.metafile.outputs[
 console.log('Home JS before opening a file:', cost, 'bytes')
 if (!qa && cost > 600000) throw Error('Home exceeds its startup budget. Inspect new imports.')
 let notices =
-  'Folio 3.0 · Third-party notices\n\nFolio combines the following components in a local desktop build. JavaScript and styles are bundled and minified.\n'
+  'Folio 3.1 · Third-party notices\n\nFolio combines the following components in a local build. JavaScript and styles are bundled and minified.\n'
 notices += '\n' + fs.readFileSync('LICENSE', 'utf8') + '\n'
 const names = new Set(['dictionary-en-gb', 'dictionary-en'])
+names.add('tesseract.js-core')
+names.add('@tesseract.js-data/eng')
+notices +=
+  '\nEnglish traineddata from Tesseract (Apache-2.0), redistributed via @tesseract.js-data/eng.\n'
 for (const f of Object.keys(bundle.metafile.inputs)) {
   const m = f.match(/^node_modules\/((?:@[^/]+\/)?[^/]+)/)
   if (m) names.add(m[1])
@@ -110,7 +127,7 @@ for (const f of Object.keys(bundle.metafile.inputs)) {
 for (const p of fs.readdirSync('node_modules/@embedpdf')) names.add('@embedpdf/' + p)
 names.add('preact')
 notices +=
-  '\nEmbedPDF 3.7.0 (Apache-2.0) has been bundled locally and modified to protect saved libraries using the operating system.\n'
+  '\nEmbedPDF 3.7.0 (Apache-2.0) has been bundled locally and modified to protect saved libraries through the Folio host.\n'
 for (const p of [...names].sort()) {
   const dir = 'node_modules/' + p,
     pkg = JSON.parse(fs.readFileSync(dir + '/package.json'))
@@ -130,7 +147,7 @@ for (const p of [...names].sort()) {
     for (const f of fs.readdirSync(dir + '/licenses'))
       notices += fs.readFileSync(dir + '/licenses/' + f, 'utf8') + '\n'
 }
-if (!mac)
+if (!mac && !mobile)
   for (const f of ['LICENSE.txt', 'NOTICE.txt'])
     notices += '\n\n======== Microsoft WebView2 ========\n' + fs.readFileSync('build/sdk/' + f, 'utf8')
 fs.writeFileSync(assets + 'notices.txt', notices)
@@ -141,9 +158,14 @@ const approved = new Set(
   )
 )
 for (const key of Object.keys(bundle.metafile.outputs)) approved.add(path.basename(key))
+for (const name of ['ocr-worker.js', 'ocr-core.js', 'eng.traineddata']) approved.add(name)
 for (const name of fs.readdirSync(assets)) {
   if (!approved.has(name) || !fs.lstatSync(assets + name).isFile())
     throw Error('Unexpected file in build/assets: ' + name)
+}
+if (mobile) {
+  require('./mobile/package.cjs')(assets)
+  process.exit(0)
 }
 if (mac) {
   const dest = 'build/' + (qa ? 'MacQA' : 'MacApp')
@@ -162,7 +184,7 @@ if (mac) {
     })
   fs.writeFileSync(
     dest + '/package.json',
-    JSON.stringify({ name: 'folio', productName: 'Folio', main: 'main.cjs', version: '3.0.0' })
+    JSON.stringify({ name: 'folio', productName: 'Folio', main: 'main.cjs', version: '3.1.0' })
   )
   fs.mkdirSync(dest + '/assets', { recursive: true })
   for (const f of fs.readdirSync(dest + '/assets'))

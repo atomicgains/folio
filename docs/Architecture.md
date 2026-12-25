@@ -9,6 +9,14 @@
 5. The document engine owns the content, selection and undo history. React owns the toolbar, dialogs and small status fields. Each content change increments a revision number. Selection and zoom changes should leave the document clean.
 6. Saving captures the revision and serializes the document. The host chooses the destination, checks the previous content, makes a version copy when replacing different content and stages a write beside the destination. A save acknowledgement clears the dirty flag only when its revision is still current. A queued close waits for that acknowledgement.
 
+## Browser host and proofing
+
+The mobile build substitutes a scoped, in-process channel for the native bridge. `mobile/Mobile.jsx` owns navigation and serialises writes. The editor receives a stable file object, so UI status updates cannot remount it and discard edits. `mobile/files.js` checks incoming files. `mobile/vault.js` keeps sealed payloads and a separate index. `mobile/package.cjs` packages a production web root and creates a content-versioned service worker from `mobile/sw.js`. Never deploy the parent build directory.
+
+`src/Spelling.jsx` checks accepted paragraph text after typing pauses. It yields between batches, reuses dictionary results, cancels stale revisions and maps accepted offsets to view-only proofing ranges. `src/Editor.jsx` holds the live word count and computes detailed statistics when the dialog opens. Print clones hide proofing marks.
+
+`src/PdfTools.jsx` uses the active viewer's page, rendering and metadata capabilities. `src/pageRanges.mjs` converts one-based input to zero-based indexes. The OCR worker and English model are packaged locally. Each recognition request releases its worker when finished. Export links are temporary blob URLs. The native hosts require a user-selected path and check the extension.
+
 ## Message contract
 
 | Direction | Message | Meaning |

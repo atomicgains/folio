@@ -6,6 +6,12 @@ Use **Security → Report a vulnerability** in the GitHub repository if private 
 
 Only the newest 3.x release is a maintenance target for this source tree. There is no automatic updater. Get fixes through a new build or release. A clean dependency audit is a point-in-time check. This project has not had an independent penetration test or security certification.
 
+## Browser and OCR privacy
+
+The mobile app fetches its application assets from the web host. As with other websites, that host can receive connection metadata. Folio does not send document bytes to a document processing service. The service worker caches packaged assets only. IndexedDB holds encrypted copies and visual signatures with a browser-managed, non-exportable key. File names, times, the personal dictionary and preferences remain readable. A person with access to an unlocked session, code running on the same origin or a compromised site update can access this data. Use an isolated HTTPS origin for private deployments. Do not rely on browser storage as a lasting backup.
+
+OCR runs in a local worker. Exports can contain sensitive recognized text or a rendered image. They do not inherit the source file's encryption. Split archives contain generated PDF names. Check the resulting files before sharing. On mobile, device keyboard, sharing and printing services have their own privacy settings.
+
 ## What is protected
 
 - Document editing, fonts, dictionaries, PDF rendering and conversion run locally. There is no analytics or cloud editing service. Dependencies and build tools download during setup.

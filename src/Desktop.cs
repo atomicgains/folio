@@ -21,8 +21,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly:AssemblyProduct("Folio")]
 [assembly:AssemblyDescription("Folio • Offline DOCX, PPTX and PDF editor")]
 [assembly:AssemblyCompany("Folio Desktop")]
-[assembly:AssemblyVersion("3.0.0.0")]
-[assembly:AssemblyFileVersion("3.0.0.0")]
+[assembly:AssemblyVersion("3.1.0.0")]
+[assembly:AssemblyFileVersion("3.1.0.0")]
 
 namespace Folio
 {
@@ -359,10 +359,10 @@ class Desktop : Form
             };
             web.DownloadStarting += (s, a) =>
             {
-                // Only user-confirmed PDF/image exports created in memory are offered to the shell.
+                // In-memory PDF exports need a native save prompt, including split archives and OCR.
                 var ext = Path.GetExtension(a.ResultFilePath).ToLowerInvariant();
                 if (!isPdf || !a.DownloadOperation.Uri.StartsWith("blob:" + Origin) ||
-                    !new[] { ".pdf", ".png", ".jpg", ".jpeg" }.Contains(ext))
+                    !new[] { ".pdf", ".png", ".jpg", ".jpeg", ".zip", ".txt" }.Contains(ext))
                 {
                     a.Cancel = true;
                     return;

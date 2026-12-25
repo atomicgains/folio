@@ -4,7 +4,7 @@
 .rail .pdfShortcut {
   margin-bottom: 23px;
   border: 1px solid #b6e1d04a;
-  color: #f2fff9;
+  color: #f2f7ff;
   background: #ffffff08;
 }
 .rail .pdfShortcut:hover {
@@ -91,13 +91,13 @@
   margin: 0 3px 0 6px;
 }
 .pdfTop .savePdf {
-  background: #106552;
+  background: #205bd6;
   color: white;
   min-width: 88px;
 }
 .pdfTop .savePdf:hover:not(:disabled) {
   color: white;
-  background: #0b4f40;
+  background: #072153;
 }
 .pdfWork {
   position: relative;
@@ -113,6 +113,87 @@
 }
 .pdfDesk .dialog {
   width: 525px;
+}
+.pdfTools {
+  margin: auto;
+  border: 0;
+  max-height: min(85vh, calc(var(--screen, 100vh) - 28px));
+  padding: 20px;
+}
+.pdfTools::backdrop {
+  background: #06152c70;
+}
+.pdfTools input,
+.pdfTools textarea {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.pdfTools label {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0;
+  font-size: 14px;
+  font-weight: 550;
+}
+.pdfTools p {
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 12px 0;
+}
+.pdfTools fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.pdfTools .toolResults {
+  overflow: auto;
+  max-height: min(58vh, calc(var(--screen, 100vh) - 185px));
+  margin-top: 8px;
+}
+.toolResults button,
+.mergeFile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  font:
+    550 14px 'Segoe UI',
+    sans-serif;
+}
+.toolResults button:hover:enabled,
+.toolResults button:focus-visible {
+  background: var(--chip);
+  color: var(--accent);
+}
+.toolResults span,
+.mergeFile span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.toolResults small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 400;
+}
+.pdfTools [role='alert'] {
+  color: #d75247;
+}
+.pdfTools textarea {
+  resize: vertical;
 }
 .pdfGuide h3 {
   font-size: 14px;

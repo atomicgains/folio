@@ -1,5 +1,12 @@
 # Changes
 
+## 3.1.0 beta 1
+
+- Added an installable mobile web app, local recovery, phone file export and offline tests.
+- Updated desktop, phone, launch icons and templates to blue.
+- Added PDF command search, combine and split, page ranges, PNG export, editable properties and English OCR.
+- Added automatic DOCX spelling underlines, a live spelling count and a word-count dialog with selection statistics.
+
 ## 3.0.0
 
 - Added macOS builds for Apple silicon and Intel, Finder document types, native menus and Keychain-backed signature storage.

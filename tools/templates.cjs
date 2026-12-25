@@ -9,8 +9,8 @@ async function create(name) {
   deck.company = 'Folio'
   deck.title = name === 'slides' ? 'New presentation' : 'Project update'
   deck.theme = { headFontFace: 'Arial', bodyFontFace: 'Arial', lang: 'en-US' }
-  const ink = '103F36',
-    mint = '98E3C2',
+  const ink = '123274',
+    sky = '91CEFF',
     white = 'FFFFFF'
   const text = (s, str, x, y, w, h, size, color = ink, bold = false) =>
     s.addText(str, {
@@ -37,15 +37,15 @@ async function create(name) {
       w: 3.974,
       h: 7.5,
       line: { transparency: 100 },
-      fill: { color: mint },
+      fill: { color: sky },
     })
-    text(slide, 'PROJECT UPDATE', 0.84, 0.78, 7, 0.34, 14, mint, true)
+    text(slide, 'PROJECT UPDATE', 0.84, 0.78, 7, 0.34, 14, sky, true)
     text(slide, 'Project name', 0.8, 2.37, 8.45, 1.35, 56, white, true)
     text(slide, 'A short summary of what has changed', 0.84, 3.89, 8, 0.73, 22, white)
-    text(slide, 'Your name     /     Date', 0.84, 6.36, 7, 0.51, 16, mint)
+    text(slide, 'Your name     /     Date', 0.84, 6.36, 7, 0.51, 16, sky)
     slide.addNotes('Introduce the project and the decision you need today.')
     let s = deck.addSlide()
-    text(s, '01      PROGRESS', 0.85, 0.65, 8, 0.35, 14, '16735C', true)
+    text(s, '01      PROGRESS', 0.85, 0.65, 8, 0.35, 14, '205BD6', true)
     text(s, 'What changed this month?', 0.82, 1.25, 11.8, 1, 39, ink, true)
     text(s, 'Describe the most important result and why it matters.', 0.85, 2.55, 11.4, 0.8, 23)
     s.addTable(
@@ -60,7 +60,7 @@ async function create(name) {
           options: {
             bold: !i,
             color: i ? ink : white,
-            fill: { color: !i ? ink : i % 2 ? 'EBF5F0' : 'F6FAF8' },
+            fill: { color: !i ? ink : i % 2 ? 'EAF2FF' : 'F4F8FF' },
           },
         }))
       ),
@@ -79,10 +79,10 @@ async function create(name) {
     )
     s.addNotes('Update the milestones, names and status before presenting.')
     s = deck.addSlide()
-    text(s, '02      NEXT STEPS', 0.85, 0.65, 8, 0.35, 14, '16735C', true)
+    text(s, '02      NEXT STEPS', 0.85, 0.65, 8, 0.35, 14, '205BD6', true)
     text(s, 'What needs a decision?', 0.82, 1.25, 11.8, 1, 39, ink, true)
     ;['Decision to make', 'Person responsible', 'Date to follow up'].forEach((str, i) => {
-      text(s, '0' + (i + 1), 0.85, 2.82 + i * 1.18, 1, 0.72, 22, '16735C', true)
+      text(s, '0' + (i + 1), 0.85, 2.82 + i * 1.18, 1, 0.72, 22, '205BD6', true)
       text(s, str, 2, 2.82 + i * 1.18, 10.45, 0.72, 24)
     })
     s.addNotes('Confirm owners and timing.')

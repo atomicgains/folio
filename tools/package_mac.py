@@ -23,8 +23,8 @@ def info(raw):
         if key.endswith("UsageDescription") or key in ("ElectronAsarIntegrity", "NSAppTransportSecurity"):
             del p[key]
     p.update(CFBundleDisplayName="Folio", CFBundleName="Folio", CFBundleExecutable="Folio",
-             CFBundleIdentifier=ID, CFBundleIconFile="Folio.icns", CFBundleShortVersionString="3.0.0",
-             CFBundleVersion="3.0.0", LSApplicationCategoryType="public.app-category.productivity",
+             CFBundleIdentifier=ID, CFBundleIconFile="Folio.icns", CFBundleShortVersionString="3.1.0",
+             CFBundleVersion="3.1.0", LSApplicationCategoryType="public.app-category.productivity",
              CFBundleDocumentTypes=[dict(CFBundleTypeName=name, CFBundleTypeRole="Editor", LSHandlerRank="Alternate",
               LSItemContentTypes=[uti], CFBundleTypeExtensions=[ext], CFBundleTypeMIMETypes=[mime])
               for ext, name, uti, mime in TYPES])
@@ -65,7 +65,7 @@ def stage(runtime, root):
                 name = dest.parents[1].stem
                 helper.update(CFBundleName=name, CFBundleDisplayName=name, CFBundleExecutable=name,
                               CFBundleIdentifier=ID+".helper"+name.removeprefix("Folio Helper").strip(" ()").lower(),
-                              CFBundleShortVersionString="3.0.0", CFBundleVersion="3.0.0")
+                              CFBundleShortVersionString="3.1.0", CFBundleVersion="3.1.0")
                 dest.write_bytes(plistlib.dumps(helper))
             else:
                 with z.open(f) as src, dest.open("wb") as out:
@@ -123,7 +123,7 @@ def pack(arch, cache, signer, output):
 
         output.mkdir(parents=True, exist_ok=True)
         kind = "Apple silicon" if arch == "arm64" else "Intel"
-        target = output / ("Folio 3.0 - Mac "+kind+".zip")
+        target = output / ("Folio 3.1 - Mac "+kind+".zip")
         with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:
             for file in sorted(app.rglob("*")):
                 if file.is_symlink() or not file.is_file():

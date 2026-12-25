@@ -1,0 +1,52 @@
+name: Publish checked Folio beta
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: Successful main build run number (Actions run ID)
+        required: true
+        type: string
+permissions: {}
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' && github.repository == 'atomicgains/folio-docx-pdf-pptx-reader-editor'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN: ${{ inputs.build }}
+    steps:
+      - name: Require successful checks from this exact main tip
+        run: |
+          set -euo pipefail
+          [[ "$RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$GH_REPO/actions/runs/$RUN" | jq -e --arg sha "$GITHUB_SHA" --arg repo "$GH_REPO" '
+            .path == ".github/workflows/build.yml" and .head_repository.full_name == $repo and
+            .head_sha == $sha and .head_branch == "main" and .conclusion == "success" and
+            (.event == "push" or .event == "workflow_dispatch")'
+      - name: Collect only the three release artifacts and check their archives
+        run: |
+          set -euo pipefail
+          mkdir release
+          gh run download "$RUN" -n Folio-windows-latest -n Folio-macos-latest -n Folio-mobile --dir packages
+          cp "packages/Folio-windows-latest/Folio 3.1.exe" release/Folio-3.1-Windows-x64.exe
+          cp "packages/Folio-macos-latest/Folio 3.1 - Mac Apple silicon.zip" release/Folio-3.1-macOS-Apple-Silicon.zip
+          cp "packages/Folio-macos-latest/Folio 3.1 - Mac Intel.zip" release/Folio-3.1-macOS-Intel.zip
+          cp "packages/Folio-mobile/Folio-3.1-Mobile.zip" release/
+          cd release
+          for file in *.zip; do unzip -tq "$file"; done
+          sha256sum *.exe *.zip > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+      - name: Publish the prerelease from the project workflow
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/commits/main" --jq .sha | grep -Fx "$GITHUB_SHA"
+          gh api "repos/$GH_REPO/contents/docs/Beta.md?ref=$GITHUB_SHA" --jq .content | base64 -d > notes.md
+          test -s notes.md
+          gh release create v3.1.0-beta.1 --target "$GITHUB_SHA" --prerelease \
+            --title "Folio 3.1 · DOCX, PDF & PPTX Reader and Editor for Windows, Mac and mobile" \
+            --notes-file notes.md release/*

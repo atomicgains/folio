@@ -1,4 +1,5 @@
 import { customFonts } from '@docx-editor.dev/core/editor'
+import { packagedFonts } from '@docx-editor.dev/fonts'
 import { setHarfBuzzWasmUrl } from '@docx-editor.dev/core/layout'
 setHarfBuzzWasmUrl(new URL('harfbuzz.wasm', location.href).href)
 const files = {
@@ -37,11 +38,13 @@ const sources = Object.entries(files).flatMap(([family, str]) =>
         ]
   )
 )
-export const localFaces = customFonts({
-  sources,
-  substitute: {
-    Helvetica: 'Arial',
-    Aptos: { family: 'Calibri', match: 'similar' },
-    'Aptos Display': { family: 'Calibri', match: 'similar' },
-  },
-})
+export const localFaces = __MOBILE__
+  ? packagedFonts()
+  : customFonts({
+      sources,
+      substitute: {
+        Helvetica: 'Arial',
+        Aptos: { family: 'Calibri', match: 'similar' },
+        'Aptos Display': { family: 'Calibri', match: 'similar' },
+      },
+    })

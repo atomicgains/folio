@@ -97,4 +97,8 @@ function App() {
     </Guard>
   )
 }
-createRoot(document.querySelector('#app')).render(<App />)
+const root = createRoot(document.querySelector('#app'))
+if (__MOBILE__) {
+  const Mobile = require('../mobile/Mobile').default
+  root.render(<Mobile editors={{ docx: Editor, pptx: Slides, pdf: PdfEditor }} />)
+} else root.render(<App />)

@@ -8,7 +8,7 @@ import time
 if platform.system() != "Darwin":
     raise SystemExit("Requires macOS")
 kind = "Apple silicon" if platform.machine() == "arm64" else "Intel"
-archive = Path("build/release") / f"Folio 3.0 - Mac {kind}.zip"
+archive = Path("build/release") / f"Folio 3.1 - Mac {kind}.zip"
 with tempfile.TemporaryDirectory() as directory:
     subprocess.run(["ditto","-x","-k",archive,directory],check=True)
     bundle = Path(directory)/"Folio.app"

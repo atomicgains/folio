@@ -28,7 +28,7 @@ import {
 import { send, listen, toBase64, preparePrint, textOf, words } from './bridge'
 import Find from './Find'
 import { localFaces } from './wordFonts'
-import Spelling from './Spelling'
+import Spelling, { useProofing } from './Spelling'
 import { Shortcuts } from './Home'
 const M = DocxEditor.Menu
 function Tool({ label, run, children, cls = '' }) {
@@ -45,15 +45,86 @@ function Tool({ label, run, children, cls = '' }) {
     </button>
   )
 }
-function Footer({ ed, rev, status, toggleHelp, toggleMode, focus, path }) {
-  const [stat, setStat] = useState({ count: 0, chars: 0 }),
+function WordCount({ ed, close }) {
+  const dialog = useRef(null)
+  const [report] = useState(() => {
+    const full = textOf(ed)
+    const selected =
+      ed.getSelectionRange() && !ed.snapshot().selectionCollapsed
+        ? ed.query({ type: 'selectedText' })
+        : ''
+    function measure(text) {
+      const content = text.replace(/[\r\n]/g, '')
+      const count = words(text)
+      return [
+        count,
+        Array.from(content).length,
+        Array.from(content.replace(/\s/gu, '')).length,
+        text.split(/\r\n?|\n/).filter((line) => line.trim()).length,
+        Math.ceil(count / 220),
+      ]
+    }
+    return {
+      full: measure(full),
+      selection: selected ? measure(selected) : null,
+      pages: ed.getTotalPages(),
+    }
+  })
+  useEffect(() => {
+    const el = dialog.current
+    el.showModal()
+    return () => el.close()
+  }, [])
+  return (
+    <dialog className="dialog wordReport" aria-label="Word count" ref={dialog} onCancel={close}>
+      <div className="actions">
+        <h2>Word count</h2>
+        <span className="grow" />
+        <button className="tool" aria-label="Close word count" onClick={close}>
+          <X size={18} />
+        </button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Measure</th>
+            {report.selection && <th>Selection</th>}
+            <th>Document</th>
+          </tr>
+        </thead>
+        <tbody>
+          {[
+            'Words',
+            'Characters with spaces',
+            'Characters without spaces',
+            'Non-empty paragraphs',
+            'Reading time (min)',
+          ].map((label, i) => (
+            <tr key={label}>
+              <th scope="row">{label}</th>
+              {report.selection && <td>{report.selection[i].toLocaleString()}</td>}
+              <td>{report.full[i].toLocaleString()}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>
+        {report.pages} {report.pages === 1 ? 'page' : 'pages'} · Reading time assumes 220 words per
+        minute.
+      </p>
+    </dialog>
+  )
+}
+function Footer({ ed, rev, status, toggleHelp, toggleMode, focus, path, toggleSpell, showCount }) {
+  const issues = useProofing(ed, rev)
+  const [count, setCount] = useState(0),
     [view, setView] = useState({ page: 1, total: 1, zoom: 100, selected: 0 })
   const [go, setGo] = useState(false)
   useEffect(() => {
     if (!ed) return
     const timer = setTimeout(() => {
       const text = textOf(ed)
-      setStat({ count: words(text), chars: text.replace(/\r\n/g, '').length })
+      setCount(words(text))
     }, 260)
     return () => clearTimeout(timer)
   }, [ed, rev])
@@ -110,18 +181,31 @@ function Footer({ ed, rev, status, toggleHelp, toggleMode, focus, path }) {
         </form>
       )}
       <span className="divide" />
-      <span
-        title={
-          stat.chars.toLocaleString() +
-          ' characters · About ' +
-          Math.ceil(stat.count / 220) +
-          ' min to read'
-        }
+      <button
+        className="wordStat"
+        title="Word count"
+        aria-label={'Word count, ' + count + ' words'}
+        disabled={!ed}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={showCount}
       >
-        {view.selected ? view.selected + ' of ' : ''}
-        {stat.count.toLocaleString()} {stat.count === 1 ? 'word' : 'words'}
-      </span>
+        {!__MOBILE__ && <span>Word count</span>}
+        {view.selected > 0 && <span>{view.selected.toLocaleString()} of</span>}
+        <strong>
+          {count.toLocaleString()} {count === 1 ? 'word' : 'words'}
+        </strong>
+      </button>
       <span className="divide" />
+      <button
+        className={'spellStat' + (issues > 0 ? ' flagged' : '')}
+        title="Spelling suggestions (F7)"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={toggleSpell}
+      >
+        <SpellCheck size={16} />
+        Spelling
+        {issues === -1 ? ' unavailable' : issues === null ? '' : issues > 0 ? ' · ' + issues : ' ✓'}
+      </button>
       <span className="fileState" title={path || 'Choose Save to create a DOCX file'}>
         {status === 'Saved' || status === 'Recovery copy saved' ? <Check size={14} /> : null}
         {status}
@@ -153,6 +237,8 @@ function Footer({ ed, rev, status, toggleHelp, toggleMode, focus, path }) {
 // The editor owns document content. React stores the small UI state only.
 // Capture the revision *before* serialisation so a later change stays dirty.
 export default function Editor({ file, toast }) {
+  const [countOpen, setCountOpen] = useState(false)
+  const showCount = () => setCountOpen(true)
   const [info, setInfo] = useState({ path: file.path, name: file.name }),
     [ed, setEd] = useState(null),
     [rev, setRev] = useState(0)
@@ -194,7 +280,8 @@ export default function Editor({ file, toast }) {
     active.current = editor
     setEd(editor)
     if (!editor.snapshot().editable) setStatus('Viewing only')
-    requestAnimationFrame(() => editor.focus())
+    if (__MOBILE__) editor.setZoomMode('auto')
+    else requestAnimationFrame(() => editor.focus())
     if (__QA__) window.folioEditor = editor
   }, [])
   async function save(as = false) {
@@ -288,6 +375,21 @@ export default function Editor({ file, toast }) {
     setDark(!dark)
   }
   const receive = useEffectEvent((m) => {
+    if (__MOBILE__ && m.type === 'phonePrint') print(true)
+    if (__MOBILE__ && m.type === 'phoneFind') showFind(true)
+    if (__MOBILE__ && m.type === 'phoneWrite' && ed) {
+      const pin = ed.retainSelection()
+      send('typePanel', {
+        text: ed.query({ type: 'selectedText' }),
+        apply(text) {
+          const result = ed.exec({ type: 'insertText', text })
+          if (!result.ok) toast('Select an editable paragraph first.')
+        },
+        release() {
+          ed.releaseSelection(pin)
+        },
+      })
+    }
     if (m.type === 'saveNow') save()
     if (m.type === 'saved') {
       saving.current = false
@@ -311,7 +413,11 @@ export default function Editor({ file, toast }) {
     }
   })
   useEffect(() => listen((m) => receive(m)), [])
+  useEffect(() => {
+    if (__MOBILE__ && ed) send('engineReady')
+  }, [ed])
   const keyHandler = useEffectEvent((e) => {
+    if (countOpen) return
     const k = e.key.toLowerCase()
     const actions = {
       f: () => showFind(false),
@@ -391,6 +497,7 @@ export default function Editor({ file, toast }) {
       <M.Row shortcut="F7" onSelect={toggleSpell}>
         Check spelling
       </M.Row>
+      <M.Row onSelect={showCount}>Word count</M.Row>
       <M.Separator />
       <M.Row shortcut="F9" onSelect={toggleMode}>
         Focus mode
@@ -450,21 +557,23 @@ export default function Editor({ file, toast }) {
             mode="edit"
             locale="en-NZ"
             colorMode={dark ? 'dark' : 'light'}
-            rulers={!focus}
+            rulers={!focus && !__MOBILE__}
             title={info.name}
             onReady={ready}
             onChange={changed}
             onOpen={() => send('open')}
             onSave={() => save()}
-            renderTitleBarLeft={left}
-            renderTitleBarRight={right}
+            renderTitleBarLeft={__MOBILE__ ? () => null : left}
+            renderTitleBarRight={__MOBILE__ ? () => null : right}
             menu={{ reportIssue: false, children: fileMenu }}
           />
         </div>
         {find && <Find ed={ed} rev={rev} replace={find === 'replace'} close={closeFind} toast={toast} />}
-        {spell && <Spelling ed={ed} close={() => setSpell(false)} toast={toast} />}
+        {spell && <Spelling ed={ed} rev={rev} close={() => setSpell(false)} toast={toast} />}
       </div>
       <Footer
+        showCount={showCount}
+        toggleSpell={toggleSpell}
         ed={ed}
         rev={rev}
         status={status}
@@ -473,6 +582,7 @@ export default function Editor({ file, toast }) {
         toggleMode={toggleMode}
         focus={focus}
       />
+      {countOpen && ed && <WordCount ed={ed} close={() => setCountOpen(false)} />}
       {help && (
         <div
           className="veil"

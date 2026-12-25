@@ -74,6 +74,7 @@ function localAssets() {
     html: 'text/html; charset=UTF-8',
     png: 'image/png',
     wasm: 'application/wasm',
+    traineddata: 'application/octet-stream',
     txt: 'text/plain; charset=UTF-8',
     aff: 'text/plain',
     dic: 'text/plain',
@@ -150,7 +151,7 @@ function localAssets() {
     if (
       !state ||
       !item.getURL().startsWith('blob:folio://app/') ||
-      !['png', 'jpg', 'jpeg', 'pdf'].includes(ext)
+      !['png', 'jpg', 'jpeg', 'pdf', 'zip', 'txt'].includes(ext)
     ) {
       e.preventDefault()
       return
@@ -487,7 +488,7 @@ function create(initial = {}) {
     height: 860,
     minWidth: 780,
     minHeight: 550,
-    backgroundColor: '#f9faf8',
+    backgroundColor: '#f8f9fa',
     webPreferences: {
       contextIsolation: true,
       sandbox: true,

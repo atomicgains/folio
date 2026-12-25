@@ -1,7 +1,9 @@
 import { mac, mod, shortcut } from './bridge'
+import PdfTools from './PdfTools'
 import React, { useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
   FolderOpen,
+  LayoutGrid,
   PenLine,
   PanelsTopLeft,
   Printer,
@@ -106,8 +108,10 @@ function PdfHelp({ close }) {
         </p>
         <div className="pdfPrivacy">
           <ShieldCheck size={18} />
-          Saved marks are encrypted for your local account. Remove them in Sign. Signed documents and
-          their backups retain the placed marks.
+          {__MOBILE__
+            ? 'Saved marks stay in this browser on this device.'
+            : 'Saved marks are encrypted for your local account.'}{' '}
+          Remove them in Sign. Signed documents and their backups retain the placed marks.
         </div>
       </section>
     </div>
@@ -116,7 +120,7 @@ function PdfHelp({ close }) {
 function ReplaceDialog({ selection, commit, close }) {
   const [text, setText] = useState(selection.original),
     [font, setFont] = useState('Helvetica'),
-    [color, setColor] = useState('#17201e'),
+    [color, setColor] = useState('#161a21'),
     [fill, setFill] = useState('#ffffff')
   const [pending, setPending] = useState(false),
     [error, setError] = useState('')
@@ -213,6 +217,7 @@ export default function PdfEditor({ file, toast }) {
     [ready, setReady] = useState(false),
     [failed, setFailed] = useState(''),
     [help, setHelp] = useState(false),
+    [tools, setTools] = useState(false),
     [edit, setEdit] = useState(null)
   const [status, setStatus] = useState('Opening PDF…'),
     [pages, setPages] = useState(0),
@@ -224,8 +229,8 @@ export default function PdfEditor({ file, toast }) {
     doingEdit = useRef(false)
   const theme = (dark) => ({
     preference: dark ? 'dark' : 'light',
-    accent: dark ? '#78d9bf' : '#106552',
-    light: { canvas: '#ecf0ef', background: '#ffffff' },
+    accent: dark ? '#84bcff' : '#205bd6',
+    light: { canvas: '#ecedf0', background: '#ffffff' },
     tokens: { font: '"Segoe UI", sans-serif', radius: '7px' },
   })
   function changed() {
@@ -331,6 +336,7 @@ export default function PdfEditor({ file, toast }) {
   }
   const keyEvent = useEffectEvent((e) => {
     const key = e.key.toLowerCase()
+    if (tools) return
     if (edit) {
       if (key === 'escape' && !doingEdit.current) {
         e.preventDefault()
@@ -349,6 +355,7 @@ export default function PdfEditor({ file, toast }) {
           n: () => send('new', { key: 'blank' }),
           w: () => send('close'),
           p: () => command('document:print'),
+          k: () => ready && setTools(true),
         }[key]
       : key === 'f1'
         ? () => setHelp((v) => !v)
@@ -389,6 +396,7 @@ export default function PdfEditor({ file, toast }) {
         docs.onOpened(({ info }) => {
           if (!live) return
           setReady(true)
+          if (__MOBILE__) send('engineReady')
           setPages(info.pageCount)
           setStatus(file.readOnly ? 'Read-only file · Save as' : file.dirty ? 'Recovered copy' : 'Saved')
           unsubs.push(
@@ -573,6 +581,13 @@ export default function PdfEditor({ file, toast }) {
           </small>
         </div>
         <Action tip={shortcut('Open a file (Ctrl+O)')} icon={FolderOpen} click={() => send('open')} />
+        <Action
+          label="Tools"
+          tip={shortcut('PDF tools (Ctrl+K)')}
+          icon={LayoutGrid}
+          disabled={!ready}
+          click={() => setTools(true)}
+        />
         <span className="divide" />
         <Action
           label="Pages"
@@ -634,6 +649,16 @@ export default function PdfEditor({ file, toast }) {
         </div>
       )}
       {help && <PdfHelp close={() => setHelp(false)} />}
+      {tools && (
+        <PdfTools
+          viewer={instance.current}
+          pages={pages}
+          close={() => setTools(false)}
+          command={command}
+          changed={changed}
+          toast={toast}
+        />
+      )}
       {edit && <ReplaceDialog selection={edit} commit={commit} close={() => setEdit(null)} />}
     </div>
   )

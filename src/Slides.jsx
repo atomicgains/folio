@@ -255,6 +255,7 @@ export default function Slides({ file, toast }) {
           : 'New presentation'
   )
   const [tools, setTools] = useState(false)
+  const [rail, setRail] = useState(false)
   const [position, setPosition] = useState(''),
     [help, setHelp] = useState(false),
     [busy, setBusy] = useState(''),
@@ -328,6 +329,18 @@ export default function Slides({ file, toast }) {
     return () => clearInterval(id)
   }, [])
   const receive = useEffectEvent((m) => {
+    if (__MOBILE__ && m.type === 'phoneWrite' && editor.current) {
+      const ed = editor.current,
+        snap = ed.snapshot(),
+        index = snap.currentSlide
+      send('typePanel', {
+        text: snap.notes || '',
+        apply(text) {
+          const result = ed.exec({ type: 'setNotes', index, text })
+          if (!result.ok) toast('Unable to edit this slide’s notes.')
+        },
+      })
+    }
     if (m.type === 'saveNow') save()
     if (m.type === 'drafted') {
       lastDraft.current = m.rev
@@ -354,6 +367,9 @@ export default function Slides({ file, toast }) {
     }
   })
   useEffect(() => listen((m) => receive(m)), [])
+  useEffect(() => {
+    if (__MOBILE__ && position) send('engineReady')
+  }, [position])
   async function output(kind) {
     if (busy || !editor.current || !position) return
     const ed = editor.current
@@ -433,7 +449,7 @@ export default function Slides({ file, toast }) {
     return () => window.removeEventListener('keydown', f, true)
   }, [])
   return (
-    <div className={'slidesDesk' + (dark ? ' night' : '')}>
+    <div className={'slidesDesk' + (dark ? ' night' : '') + (__MOBILE__ && !rail ? ' compactDeck' : '')}>
       <header className="slideHeader">
         <button className="slideLogo" title="Folio home" onClick={() => send('home')}>
           <img src="logo.png" width="35" alt="Folio" />
@@ -446,6 +462,14 @@ export default function Slides({ file, toast }) {
           </small>
         </div>
         <Button tip="Open (Ctrl+O)" icon={FolderOpen} onClick={() => send('open')} />
+        {__MOBILE__ && (
+          <Button
+            tip="Toggle slide list"
+            label={rail ? 'Hide slides' : 'Slides'}
+            icon={Presentation}
+            onClick={() => setRail(!rail)}
+          />
+        )}
         <Button
           tip="New slide"
           label="New slide"

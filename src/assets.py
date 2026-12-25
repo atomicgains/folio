@@ -13,16 +13,19 @@ out.mkdir(exist_ok=True,parents=True)
 def logo():
     img=Image.new('RGBA',(512,512))
     d=ImageDraw.Draw(img)
-    d.rounded_rectangle((12,12,499,499),118,fill='#106552')
-    d.polygon([(124,88),(305,88),(392,176),(392,420),(124,420)],fill='#f7fffa')
-    d.polygon([(305,88),(392,176),(305,176)],fill='#89d7b8')
+    d.rounded_rectangle((12,12,499,499),118,fill='#205bd6')
+    d.polygon([(124,88),(305,88),(392,176),(392,420),(124,420)],fill='#ffffff')
+    d.polygon([(305,88),(392,176),(305,176)],fill='#9aceff')
     for i,w in enumerate([198,198,136]):
-        d.rounded_rectangle((162,213+57*i,162+w,238+57*i),12,fill='#106552')
+        d.rounded_rectangle((162,213+57*i,162+w,238+57*i),12,fill='#205bd6')
     img.save('build/Folio.icns',format='ICNS')
+    # The phone build copies only these three launcher sizes into the web root.
+    for n in (180, 192, 512):
+        img.resize((n, n), Image.Resampling.LANCZOS).save(f'build/icon-{n}.png')
     img.save('build/Folio.ico',sizes=[(n,n) for n in [16,20,24,32,40,48,64,128,256]])
     img.resize((96,96),Image.Resampling.LANCZOS).save(out/'logo.png')
 logo()
-def doc(name,accent='17654F'):
+def doc(name,accent='184BB3'):
     a=Document()
     a.core_properties.author=''; a.core_properties.title=''; a.core_properties.comments=''
     sec=a.sections[0]
@@ -48,7 +51,7 @@ def doc(name,accent='17654F'):
             for border in st.element.xpath('./w:pPr/w:pBdr'): border.getparent().remove(border)
         elif st.name=='Normal':
             st.font.size=Pt(12)
-            st.font.color.rgb=RGBColor.from_string('000000' if name=='blank' else '263631')
+            st.font.color.rgb=RGBColor.from_string('000000' if name=='blank' else '253654')
     return a
 def label(d,s,c):
     p=d.add_paragraph()
@@ -61,7 +64,7 @@ def grid(d,rows,widths,accent):
     for i,r in enumerate(rows):
         for j,v in enumerate(r):
             c=t.cell(i,j);c.width=Inches(widths[j])
-            fill=OxmlElement('w:shd'); fill.set(qn('w:fill'),accent if i==0 else ('EFF5F2' if i%2 else 'FFFFFF'));c._tc.get_or_add_tcPr().append(fill)
+            fill=OxmlElement('w:shd'); fill.set(qn('w:fill'),accent if i==0 else ('EEF4FF' if i%2 else 'FFFFFF'));c._tc.get_or_add_tcPr().append(fill)
             p=c.paragraphs[0];p.paragraph_format.space_before=Pt(5); p.paragraph_format.space_after=Pt(5)
             run=p.add_run(v);run.bold=i==0;run.font.size=Pt(11)
             if not i: run.font.color.rgb=RGBColor.from_string('FFFFFF')
@@ -72,10 +75,10 @@ d=doc('blank'); d.add_paragraph(); save(d,'blank')
 d=doc('letter','295087');d.add_heading('[Your name]',0);d.add_paragraph('[Email]   /   [Phone]')
 d.add_paragraph('');d.add_paragraph('[Date]');d.add_paragraph('[Recipient name]\n[Organisation]\n[Address]');d.add_paragraph('')
 d.add_paragraph('Dear [Name],');d.add_paragraph('[Explain why you are writing.]');d.add_paragraph('[Add the details your reader needs.]');d.add_paragraph('[Say what you would like to happen next.]');d.add_paragraph('Kind regards,');d.add_paragraph('');d.add_paragraph('[Your name]');save(d,'letter')
-d=doc('meeting');label(d,'MEETING NOTES','17654F');d.add_heading('[Meeting name]',0)
+d=doc('meeting');label(d,'MEETING NOTES','184BB3');d.add_heading('[Meeting name]',0)
 d.add_paragraph('[Date]   /   [Location]');d.add_heading('Attendees',1);d.add_paragraph('[Names]')
 d.add_heading('Discussion',1);d.add_paragraph('[What did the group discuss?]','List Bullet');d.add_heading('Decisions',1);d.add_paragraph('[Record the decision and why it was made.]','List Bullet')
-d.add_heading('Next steps',1);grid(d,[['Action','Owner','Due date'],['[Task]','[Name]','[Date]'],['','',''],['','','']],[3.5,1.6,1.4],'17654F');d.add_heading('Next meeting',1);d.add_paragraph('[Date, time and location]');save(d,'meeting')
+d.add_heading('Next steps',1);grid(d,[['Action','Owner','Due date'],['[Task]','[Name]','[Date]'],['','',''],['','','']],[3.5,1.6,1.4],'184BB3');d.add_heading('Next meeting',1);d.add_paragraph('[Date, time and location]');save(d,'meeting')
 d=doc('brief','954C32');label(d,'PROJECT BRIEF','954C32');d.add_heading('[Project name]',0);d.add_paragraph('[Lead]   /   [Date]')
 for title,body in [('Objective','[What will change for the people using this project?]'),('Scope','[List the work you will deliver and any exclusions.]'),('Success measures','[How will you know the project has worked?]')]:
     d.add_heading(title,1); d.add_paragraph(body)
@@ -92,7 +95,7 @@ d.add_heading('Education',1);d.add_paragraph('[Qualification], [Institution], [Y
 # Rich input for integration tests, kept out of the distributed program.
 d=doc('fixture');d.add_heading('Field journal',0);p=d.add_paragraph('A quiet morning in ');p.add_run('Auckland').bold=True
 p.add_run(' before the rain.').italic=True; d.add_heading('Bird sightings',1)
-grid(d,[['Species','Count'],['Tūī','3'],['Kākā','2']],[4.5,2],'17654F')
+grid(d,[['Species','Count'],['Tūī','3'],['Kākā','2']],[4.5,2],'184BB3')
 d.add_paragraph('Bring binoculars.','List Bullet');d.add_picture(str(out/'logo.png'),width=Inches(.75))
 d.sections[0].header.paragraphs[0].text='Field notes';d.sections[0].footer.paragraphs[0].text='Private field research'
 d.add_page_break();d.add_heading('Second day',1);d.add_paragraph('Café notes — 早上好.');d.save('build/Field notes – test.docx')

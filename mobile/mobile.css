@@ -1,0 +1,658 @@
+/* This stylesheet is bundled only into the phone build. */
+.phoneEditor .compactDeck .pptx-rail {
+  display: none !important;
+}
+.phoneEditor .mobileBar button:disabled {
+  opacity: 0.5;
+}
+.phoneEditor .canvas .docx-editor {
+  min-width: 0;
+}
+.phoneEditor .canvas .docx-toolbar {
+  margin-inline: 7px !important;
+}
+.phoneEditor .pptx-default__dock {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.phoneEditor .pptx-menubar {
+  width: max-content;
+  min-width: 100%;
+}
+.mInput {
+  font:
+    17px/1.5 -apple-system,
+    'Segoe UI',
+    sans-serif;
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #c5d2ee;
+  border-radius: 10px;
+  min-height: min(165px, 34dvh);
+  resize: vertical;
+  color: #122848;
+}
+.mInput:focus {
+  outline: 2px solid #205bd6;
+}
+:root {
+  --navy: #122848;
+  --blue: #1e59d4;
+  --ash: #62718a;
+  --rule: #dae2f0;
+  --screen: 100dvh;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #f5f7fc;
+  color: var(--navy);
+}
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body,
+#app {
+  height: var(--screen);
+}
+body {
+  overscroll-behavior: none;
+}
+.phoneHome,
+.phoneEditor {
+  height: 100%;
+  padding-top: env(safe-area-inset-top);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+.phoneHome {
+  overflow: auto;
+  overscroll-behavior-y: contain;
+  background: linear-gradient(165deg, #fff 0, #f2f6fe 60%, #f5f7fc);
+  color: var(--navy);
+}
+.homeWrap {
+  max-width: 630px;
+  margin: auto;
+  padding: 0 clamp(17px, 5.3vw, 32px) calc(25px + env(safe-area-inset-bottom));
+}
+.mMast,
+.mSection,
+.mobileBar,
+.sheetMobile header,
+.mText,
+.offlineBadge,
+.mInstall,
+.mPrivate,
+.mFiles li,
+.mFiles button,
+.saveNotice,
+.phoneSave,
+.mSecondary,
+.mPrimary,
+.pickTitle {
+  display: flex;
+  align-items: center;
+}
+.mMast {
+  gap: 9px;
+  padding: 21px 0 22px;
+}
+.mMast b {
+  font-size: 28px;
+  font-weight: 750;
+  letter-spacing: -1.3px;
+}
+.offlineBadge {
+  margin-left: auto;
+  background: #eef0f4;
+  border-radius: 20px;
+  padding: 6px 10px;
+  gap: 5px;
+  color: #506077;
+  font-size: 12px;
+  font-weight: 560;
+}
+.offlineBadge.ready {
+  background: #e6efff;
+  color: #164cb4;
+}
+.mIcon,
+.mText,
+.phoneSave,
+.mTemplate,
+.mFiles button,
+.pickCard,
+.mInstall,
+.mPrimary,
+.mSecondary {
+  border: 0;
+  background: none;
+  touch-action: manipulation;
+  padding: 0;
+}
+.mIcon {
+  border-radius: 12px;
+  flex: none;
+  width: 42px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  color: var(--ash);
+}
+.mIcon:active,
+.mText:active,
+.mFiles button:active {
+  background: #e6eeff;
+}
+.mMast .mIcon {
+  margin-right: -9px;
+}
+.pickCard {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  min-height: 174px;
+  padding: 24px;
+  overflow: hidden;
+  border-radius: 23px;
+  background: radial-gradient(
+    ellipse 115% 190% at 110% -15%,
+    #69a1ff 0%,
+    #326eea 47%,
+    #1b53c8 82%,
+    #1e4bb6 100%
+  );
+  color: white;
+  text-align: left;
+  box-shadow: 0 9px 22px -12px #0c47b690;
+}
+.pickCard:active {
+  filter: brightness(0.94);
+}
+.pickCard:before,
+.pickCard:after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -64% -35% auto auto;
+  width: 82%;
+  aspect-ratio: 1;
+  border: 1px solid #ffffff30;
+  border-radius: 50%;
+}
+.pickCard:after {
+  inset: -20% -16% auto auto;
+  width: 66%;
+}
+.openGlyph {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff40;
+  border-radius: 14px;
+  background: #ffffff22;
+  margin-bottom: 19px;
+}
+.pickTitle {
+  gap: 7px;
+  font-weight: 650;
+  letter-spacing: -0.8px;
+  font-size: clamp(23px, 6.7vw, 29px);
+}
+.pickCaption {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #e3eeff;
+}
+.paperFan {
+  position: absolute;
+  right: 5%;
+  top: 29%;
+  width: 33%;
+  height: 100px;
+  z-index: -1;
+}
+.paperFan > span {
+  position: absolute;
+  top: 7px;
+  left: 13%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 68px;
+  height: 92px;
+  padding: 11px 8px;
+  border-radius: 6px;
+  background: white;
+  box-shadow: 0 5px 18px #06255940;
+  transform: rotate(-10deg);
+  gap: 6px;
+}
+.paperFan b {
+  font-size: 10px;
+  border-radius: 4px;
+  padding: 4px 5px;
+  background: #205bd6;
+  color: white;
+}
+.paperFan .fanPDF {
+  transform: translate(36%, 1%) rotate(22deg);
+  background: #f9cad3;
+  top: 19px;
+}
+.fanPDF b {
+  background: #dc465a;
+}
+.paperFan .fanPPT {
+  transform: translate(18%, -7%) rotate(9deg);
+  background: #ffe1bf;
+  top: 10px;
+}
+.fanPPT b {
+  background: #ce582e;
+}
+.paperFan i {
+  height: 3px;
+  background: #b3cbff;
+  border-radius: 5px;
+  width: 97%;
+}
+.paperFan i:last-child {
+  width: 58%;
+}
+.mSection {
+  margin: 27px 0 13px;
+  justify-content: space-between;
+  min-height: 28px;
+}
+.mSection h2 {
+  font-size: 19px;
+  font-weight: 680;
+}
+.mSection small,
+.mFiles small {
+  color: var(--ash);
+  font-size: 12px;
+}
+.mText {
+  color: var(--blue);
+  gap: 4px;
+  font-weight: 600;
+  font-size: 14px;
+  min-height: 40px;
+  margin: -6px 0;
+}
+.mTemplates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.mTemplate,
+.mEmpty,
+.mFiles,
+.mInstall {
+  border-radius: 17px;
+  background: white;
+  border: 1px solid var(--rule);
+  box-shadow: 0 2px 6px #1f3d7904;
+}
+.mTemplate {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  text-align: left;
+  padding: 15px;
+  gap: 13px;
+  align-items: start;
+}
+.mTemplate:active {
+  border-color: #81abff;
+}
+.mTemplate b {
+  grid-column: 1/-1;
+  font-size: 15px;
+  font-weight: 620;
+}
+.mPlus {
+  color: #8291a7;
+  margin-top: 3px;
+}
+.mType {
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  width: 39px;
+  height: 39px;
+  flex: none;
+}
+.mType.docx {
+  background: #e7efff;
+  color: #245ace;
+}
+.mType.pptx {
+  background: #fff0e6;
+  color: #c85422;
+}
+.mType.pdf {
+  background: #ffebed;
+  color: #c42c49;
+}
+.mEmpty {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 20px;
+  color: var(--ash);
+  line-height: 1.5;
+}
+.mEmpty svg {
+  flex: none;
+  color: #7a8eb3;
+}
+.mEmpty b {
+  color: #354967;
+}
+.mEmpty p {
+  margin-top: 3px;
+  font-size: 13px;
+}
+.mFiles {
+  list-style: none;
+  padding: 0;
+  overflow: hidden;
+}
+.mFiles li + li {
+  border-top: 1px solid var(--rule);
+}
+.mFiles li {
+  padding: 5px 7px 5px 14px;
+}
+.mFiles li button:first-child {
+  flex: 1;
+  min-width: 0;
+  gap: 11px;
+  text-align: left;
+  padding: 10px 0;
+}
+.mFiles li span:last-child {
+  min-width: 0;
+}
+.mFiles b,
+.mobileBar b,
+.mobileBar small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mFiles small {
+  display: block;
+  margin-top: 5px;
+}
+.mInstall {
+  width: 100%;
+  margin-top: 18px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 16px 13px;
+  gap: 9px;
+  color: #204fa7;
+  text-align: left;
+}
+.mInstall span {
+  flex: 1;
+}
+.mPrivate,
+.phoneHome footer {
+  justify-content: center;
+  text-align: center;
+  margin-top: 18px;
+  font-size: 12px;
+  gap: 5px;
+  color: var(--ash);
+}
+.phoneHome footer {
+  margin-top: 9px;
+}
+.phoneHome footer a {
+  color: inherit;
+}
+.sheetMobile {
+  padding: 0;
+  color: var(--navy);
+  border: 0;
+  max-height: 90dvh;
+  max-width: none;
+  width: min(100%, 510px);
+  margin: auto auto 0;
+  border-radius: 22px 22px 0 0;
+  overflow: auto;
+  background: #fff;
+}
+.sheetMobile::backdrop {
+  background: #09173376;
+  backdrop-filter: blur(3px);
+}
+.sheetMobile section {
+  padding: 16px 22px calc(24px + env(safe-area-inset-bottom));
+}
+.sheetMobile header {
+  justify-content: space-between;
+  margin-bottom: 13px;
+}
+.sheetMobile h3 {
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+.sheetMobile p {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 7px 0 13px;
+  color: #53637c;
+}
+.sheetMobile .saveNotice {
+  gap: 9px;
+  color: var(--blue);
+  font-weight: 560;
+}
+.mLabel {
+  font-size: 13px;
+  font-weight: 600;
+  display: block;
+  margin: 20px 0 18px;
+}
+.mLabel span {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--rule);
+  background: #f6f8fc;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+.mLabel b {
+  padding: 0 12px;
+  color: var(--ash);
+}
+.mLabel input {
+  background: white;
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  border: none;
+  padding: 12px;
+  font-size: 16px;
+}
+.mPrimary,
+.mSecondary,
+.phoneSave {
+  justify-content: center;
+  gap: 8px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 13px;
+  width: 100%;
+  min-height: 48px;
+  margin: 10px 0 0;
+}
+.mSecondary {
+  background: #eef4ff;
+  color: var(--blue);
+}
+.phoneEditor {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.mobileBar {
+  min-height: 54px;
+  border-bottom: 1px solid var(--rule);
+  gap: 1px;
+  padding: 3px 10px 3px 1px;
+}
+.mobileBar div {
+  min-width: 0;
+  flex: 1;
+}
+.mobileBar b {
+  font-size: 14px;
+}
+.mobileBar small {
+  font-size: 11px;
+  color: var(--ash);
+  margin-top: 3px;
+}
+.phoneSave {
+  margin: 0 0 0 5px;
+  width: auto;
+  font-size: 14px;
+  padding: 0 13px;
+  min-height: 38px;
+  border-radius: 11px;
+}
+.phoneCanvas {
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+.phoneEditor .slideHeader,
+.phoneEditor .pdfTop,
+.phoneEditor .status {
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  height: 49px;
+  min-height: 45px;
+  gap: 4px;
+  scrollbar-width: none;
+  padding-inline: 6px;
+}
+.phoneEditor .slideHeader > *,
+.phoneEditor .pdfTop > *,
+.phoneEditor .status > * {
+  flex-shrink: 0;
+}
+.phoneEditor .slideHeader .slideButton,
+.phoneEditor .pdfTop .pdfAction {
+  min-height: 41px;
+  min-width: 40px;
+}
+.phoneEditor .slideButton span,
+.phoneEditor .pdfTop .pdfAction span {
+  display: inline !important;
+}
+.phoneEditor .slideHeader .slideLogo,
+.phoneEditor .slideName,
+.phoneEditor .pdfTop .pdfName,
+.phoneEditor .pdfLogo,
+.phoneEditor .saveAs,
+.phoneEditor .pdfAction.savePdf,
+.phoneEditor .slideButton.saveDeck,
+.phoneEditor [title*='Ctrl+Shift+S'],
+.phoneEditor [title*='Ctrl+O'],
+.phoneEditor .canvas [data-testid='title-bar'],
+.phoneEditor .fileState {
+  display: none !important;
+}
+.phoneEditor .dialog,
+.phoneEditor .findBox,
+.phoneEditor .spell {
+  max-width: calc(100vw - 16px);
+  max-height: calc(var(--screen) - 28px);
+  overflow: auto;
+}
+.phoneEditor .findBox {
+  right: 8px;
+  top: 8px;
+}
+.phoneEditor .findLine {
+  flex-wrap: wrap;
+}
+.phoneEditor .spell {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: 200;
+}
+.phoneEditor .status {
+  min-height: 36px;
+  height: 36px;
+  padding-inline: 8px;
+}
+.phoneEditor input,
+.phoneEditor textarea,
+.phoneEditor select {
+  font-size: 16px;
+}
+@media (max-width: 360px) {
+  .mMast {
+    gap: 4px;
+  }
+  .mMast b {
+    font-size: 24px;
+  }
+  .pickCard {
+    padding: 19px;
+  }
+  .paperFan {
+    right: 8%;
+  }
+  .mTemplate {
+    padding: 12px;
+  }
+  .mTemplate b {
+    font-size: 14px;
+  }
+  .phoneSave svg {
+    display: none;
+  }
+}
+@media (max-height: 490px) {
+  .mobileBar {
+    min-height: 43px;
+    padding-block: 0;
+  }
+  .phoneEditor .slideHeader,
+  .phoneEditor .pdfTop {
+    height: 42px;
+    min-height: 42px;
+  }
+  .phoneEditor .status {
+    height: 32px;
+    min-height: 32px;
+  }
+}
+.phoneEditor .status .wordStat,
+.phoneEditor .status .spellStat {
+  min-height: 30px;
+  order: -2;
+}
+.phoneEditor .status .divide {
+  display: none;
+}

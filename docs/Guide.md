@@ -1,12 +1,21 @@
-# Folio 3.0 user guide
+# Folio 3.1 user guide
 
 ## Get started
 
-**Windows.** Run the Folio executable from a permanent folder. The GitHub download is named `Folio-3.0-Windows-x64.exe`. Windows x64 needs the Edge WebView2 Runtime and .NET Framework 4.8. A local build may show an unknown-publisher warning. Check its origin and checksum first. If Folio is already installed, launch it from Start. Close earlier versions after saving your work.
+**Windows.** Run the Folio executable from a permanent folder. The GitHub download is named `Folio-3.1-Windows-x64.exe`. Windows x64 needs the Edge WebView2 Runtime and .NET Framework 4.8. A local build may show an unknown-publisher warning. Check its origin and checksum first. If Folio is already installed, launch it from Start. Close earlier versions after saving your work.
 
 **Mac.** In the Apple menu choose About This Mac. Choose the Apple silicon ZIP for an Apple chip such as M1 or later, or the Intel ZIP for an Intel processor. Transfer the ZIP intact to the Mac. Double-click the ZIP in Finder and drag Folio.app to Applications. Open it from Applications. macOS 13 or newer is required.
 
 The Mac build is ad hoc signed and has no Apple notarization. macOS may block the first launch. Verify the source and checksums before deciding whether to use [Apple’s instructions for an unverified developer](https://support.apple.com/en-nz/guide/mac-help/mh40616/mac). Never disable Gatekeeper or ignore a malware warning. A managed Mac may require an administrator. The initial Mac release still needs a physical Mac launch test.
+
+## iPhone and Android
+
+1. Open [Folio Mobile](https://atomicgains.github.io/folio-docx-pdf-pptx-reader-editor/) online. Use Safari’s **Share → Add to Home Screen** on iPhone. In Chrome on Android choose **Add to Home screen** or **Install app**.
+2. Launch the installed icon online and wait for **Offline ready**. Installation needs approximately 48 MiB of app assets plus space for documents. Browser storage may be reclaimed. Reconnect if the status changes.
+3. Tap **Open a file**, select a downloaded DOCX, PPTX or PDF up to 24 MiB, or start from a template. Swipe toolbars horizontally to see more controls. The keyboard button opens a native text area for inserting document text or editing speaker notes. Tap **Apply text** to commit.
+4. Tap **Save**, then **Download a copy** or **Share or save to Files** when available. The file you originally selected stays unchanged. Keep an exported copy outside Folio. Browser storage and recovery drafts can disappear when site data is cleared or storage is low. Remove individual working copies from the home screen.
+
+The phone version is a web app. It cannot set itself as your phone’s default file handler. Use the desktop app for native file associations. Offline access requires a browser that supports service workers.
 
 ## Make Folio the default
 
@@ -49,13 +58,19 @@ Open a PDF and choose **Sign → New signature**. Give the mark a name. Draw it,
 
 Saved marks stay on this machine, encrypted through Windows Data Protection or the Mac Keychain. A person using your unlocked account may be able to use them. Delete libraries in the Sign panel. Removing a library leaves earlier signed copies and backups intact. A placed mark can be copied. It does not prove the signer's identity, certify the file or prevent later changes. Editing a previously certified PDF can invalidate its signature.
 
-Click a field to fill an interactive form. Use Add text for a scanned or flat form. Select one word or a single line and choose Replace text to remove the old content in that rectangle and fit a replacement. This clears PDF undo history and can affect nearby artwork. Simple backgrounds and standard Latin text work best. Folio does not recognise scanned text or reflow paragraphs in a PDF.
+Click a field to fill an interactive form. Use Add text for a scanned or flat form. Select one word or a single line and choose Replace text to remove the old content in that rectangle and fit a replacement. This clears PDF undo history and can affect nearby artwork. Simple backgrounds and standard Latin text work best. Paragraphs do not reflow.
+
+Choose **Tools** or press Ctrl+K on Windows or ⌘K on Mac. Combine PDFs, split at page boundaries, extract ranges, export a PNG or edit properties. **Recognize text** reads one scanned English page offline. Review the result and download a searchable page or a corrected text file. Exports may lose password protection and interactive features. See [PDF tools and limits](PDF-tools.md).
 
 Annotate, draw, add stamps or insert images from the toolbar. Use Pages for page insertion, merging, rotation, duplication, extraction, reordering and deletion. Apply redactions before saving a separate copy and checking the result. Backups can contain the original sensitive information.
 
 ## Word documents
 
-Choose a template or create a blank document. Use Insert for pictures, tables and links. F7 checks spelling and F9 toggles focus mode. Use the page indicator to jump to a page. File includes page setup, PDF export and a plain-text copy. Check page breaks when fonts differ.
+Choose a template or create a blank document. Use Insert for pictures, tables and links. F9 toggles focus mode. Use the page indicator to jump to a page. File includes page setup, PDF export and a plain-text copy. Check page breaks when fonts differ.
+
+**Word count** stays in the bottom bar. Tap the number of words or choose **Tools → Word count**. Select text first to compare its statistics with the whole document. Folio counts letters and numbers joined by internal apostrophes or hyphens as one word. Counts can differ from Word, especially for languages without spaces.
+
+**Spelling** automatically underlines likely errors after you pause typing. Click the indicator or press F7 to review suggestions, add words to your local dictionary, change between UK and US English, or turn automatic checking off. The count covers all detected matches. The first 1,500 marks are drawn for responsiveness. This check covers Word documents. Phone text-entry fields can also use the device keyboard’s spelling features.
 
 ## Local storage and recovery
 

@@ -42,12 +42,12 @@
   padding-inline: 12px;
 }
 .slideButton.saveDeck {
-  background: #106552;
+  background: #205bd6;
   color: white;
   padding-inline: 15px;
 }
 .slideButton.saveDeck:hover {
-  background: #0c5040;
+  background: #082254;
 }
 .slideName {
   min-width: 85px;

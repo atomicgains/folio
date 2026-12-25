@@ -1,12 +1,13 @@
 {
   "name": "folio-desktop",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Offline DOCX, PDF and PPTX editor for Windows and macOS",
   "scripts": {
     "build": "node build.cjs",
     "build:qa": "node build.cjs --qa",
     "build:mac": "node build.cjs --mac",
-    "test": "node --test test/storage.test.cjs",
+    "build:mobile": "node build.cjs --mobile",
+    "test": "node --test test/storage.test.cjs test/pages.test.mjs",
     "format": "prettier --write \"src/*.{js,jsx,css}\" \"mac/*.cjs\" \"test/*.{js,cjs}\" \"tools/*.{cjs,mjs}\" build.cjs"
   },
   "license": "ISC",
@@ -19,13 +20,16 @@
     "@embedpdf/viewer": "3.7.0",
     "@pptx-editor.dev/core": "0.9.1",
     "@pptx-editor.dev/react": "0.9.1",
+    "@tesseract.js-data/eng": "1.0.0",
     "dictionary-en": "4.0.0",
     "dictionary-en-gb": "3.0.0",
     "fflate": "0.8.4",
     "lucide-react": "1.92.0",
     "nspell": "2.1.5",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "tesseract.js": "7.0.0",
+    "tesseract.js-core": "6.1.2"
   },
   "private": true,
   "devDependencies": {
