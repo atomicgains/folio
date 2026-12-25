@@ -17,13 +17,15 @@ async function withInput(file, action, signal) {
       import('./viewer.js'),
       fetch('embedpdf.wasm', { signal }).then((r) => r.arrayBuffer()),
     ])
+    // Snapshot provider-backed files just as the regular viewer does.
+    const input = new File([await file.arrayBuffer()], file.name, { type: 'application/pdf' })
     const viewer = await new Promise((resolve, reject) => {
       const refuse = () =>
         reject(Error('Cannot read ' + file.name + '. Check that it is an unprotected PDF.'))
       timer = setTimeout(refuse, 30000)
       lib.default.init({
         target,
-        src: file,
+        src: input,
         locale: 'en',
         warnBeforeLeaving: false,
         engine: {
@@ -48,6 +50,8 @@ async function withInput(file, action, signal) {
       !viewer.tryGet('render')?.canRender()
     )
       throw Error('Copying is restricted in ' + file.name + '.')
+    await viewer.tryGet('fonts')?.ensureLoaded()
+    signal.throwIfAborted()
     return await action(viewer)
   } finally {
     clearTimeout(timer)
@@ -56,9 +60,9 @@ async function withInput(file, action, signal) {
   }
 }
 
-export async function pageImage(viewer, index) {
+export async function pageImage(viewer, index, density = 3) {
   const { width, height } = viewer.documents.getPage(index).size
-  const scale = Math.min(3, 3000 / Math.max(width, height))
+  const scale = Math.min(density, (density === 3 ? 3000 : 2400) / Math.max(width, height))
   if (!(scale > 0 && Math.min(width, height) * scale >= 8)) throw Error('Unsupported page size.')
   const image = await viewer.get('render').renderPage(index, { scale, format: 'png' })
   return image.blob()
@@ -75,6 +79,8 @@ async function prepare(blob, cleanup, turn) {
     canvas.width = sideways ? image.height : image.width
     canvas.height = sideways ? image.width : image.height
     const ctx = canvas.getContext('2d', { willReadFrequently: true })
+    ctx.fillStyle = '#fff'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
     ctx.translate(canvas.width / 2, canvas.height / 2)
     ctx.rotate((turn * Math.PI) / 180)
     ctx.drawImage(image, -image.width / 2, -image.height / 2)
@@ -142,14 +148,32 @@ export async function recognize({
       progress(stage)
       const picture = await prepare(await pageImage(v, index), cleanup, turn)
       signal.throwIfAborted()
-      const { data } = await worker.recognize(picture, {}, { text: true, pdf: true })
+      let { data } = await worker.recognize(picture, {}, { text: true, pdf: true })
       signal.throwIfAborted()
+      if (!data.text.trim()) {
+        // Sparse pages can be missed as a single text block. Render at a
+        // different density and look for individual lines before giving up.
+        const retry = await prepare(
+          await pageImage(v, index, 2),
+          cleanup === 'none' ? 'gray' : cleanup,
+          turn
+        )
+        signal.throwIfAborted()
+        const second = await worker.recognize(
+          retry,
+          { tessedit_pageseg_mode: '11' },
+          { text: true, pdf: true }
+        )
+        if (second.data.text.trim()) data = second.data
+        signal.throwIfAborted()
+      }
       if (!data.pdf?.length || (totalBytes += data.pdf.length) > maxBytes)
         throw Error('The OCR result is too large. Use fewer pages.')
       processed++
       confidence += data.confidence || 0
       captured.push(
-        (many || indices.length > 1 ? label + ' · Page ' + (index + 1) + '\n' : '') + data.text
+        (many || indices.length > 1 ? label + ' · Page ' + (index + 1) + '\n' : '') +
+          (data.text.trim() ? data.text : '[No text recognized on this page. Check the scan.]')
       )
       // Tesseract infers DPI from pixels and can turn Letter into a 26-inch sheet.
       // Scale both the raster and its invisible text back into PDF points, including

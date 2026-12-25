@@ -210,7 +210,12 @@ def run(engine, url):
                 sheet = PdfReader(BytesIO(batch.read(name))).pages[0]
                 check_size(sheet)
                 recognized = sheet.extract_text()
-                assert "Schedule" in recognized, (name, repr(recognized[:180]))
+                if "Schedule" not in recognized:
+                    # Synthetic inputs only. Distinguish an empty raster from
+                    # a failed OCR pass or a missing PDF text layer.
+                    words = page.get_by_label("Recognized text").input_value()
+                    images = [(i.image.size, i.image.convert("L").getextrema()) for i in sheet.images]
+                    raise AssertionError((name, recognized[:180], words[:360], images))
         press("Close PDF tools")
         print(engine.name, "PASS OCR on all pages and multiple files",flush=True)
         print(engine.name, "PASS extract, split and offline OCR with searchable text", flush=True)
