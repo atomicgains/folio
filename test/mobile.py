@@ -124,9 +124,9 @@ def run(engine, url):
 
         picker.set_input_files("build/Layered sample.pdf")
         page.locator('.pdfTop .sign:not([disabled])').wait_for()
-        text = page.locator(".pdfWork input[type=text]:visible, .pdfWork textarea:visible").first
-        if not text.count():
-            page.locator(".pdfWork canvas").first.wait_for()
+        # WebKit can expose the form before (or without) a persistent canvas.
+        # Wait for the actual field and never type into the zoom control.
+        text = page.locator('.pdfWork input[aria-label="visitor"], .pdfWork textarea[aria-label="visitor"]').first
         text.wait_for()
         text.fill("Mobile visitor")
         text.blur()

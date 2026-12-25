@@ -83,6 +83,8 @@ The first build downloads the official PdfCraft web archive and verifies its SHA
 
 After installing the Python requirements, run `python tools/folio_pdf.py --help`. The [command examples](docs/PDF-tools.md#command-line) include batch operations that require no desktop session.
 
+For native OCR with system Tesseract, page rendering, text extraction, scripted edits and opt-in agent tools, see the [optional Windows and Mac launcher](docs/PDF-tools.md#optional-native-tools). It verifies separate upstream packages and works offline after setup.
+
 ## Contribute
 
 Start with the [code map](docs/Architecture.md) and [contributing guide](CONTRIBUTING.md). See [security and privacy](SECURITY.md) before sharing a report. Please use synthetic files when reporting issues.

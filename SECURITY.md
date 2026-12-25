@@ -33,4 +33,6 @@ Local packaging checks establish integrity, not publisher identity. Mac builds n
 
 ## Maintainer checks
 
+The optional command-line launcher is separate from the renderer. Only an explicit fetch downloads a package. It pins the release hash, verifies the same archive handle used for extraction, and runs the original utility without a shell. Mac GUI launches use the installed application via Launch Services. Treat CLI arguments, tool scripts and any automation clients as trusted local code. Normal editor use starts no automation service.
+
 Use the [release checklist](docs/Release.md). Review native message handlers, dependent runtimes and remote resource policy after each update. Keep WebView2 current on Windows. Rebuild Mac releases when Electron ships relevant fixes. For source changes run the unit checks and exercise the affected host with synthetic inputs.

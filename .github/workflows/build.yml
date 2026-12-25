@@ -40,12 +40,14 @@ jobs:
           npm run build:mac
       - run: npm test
       - run: npm audit --audit-level=high
+      - name: Check native PDF tools against a synthetic document
+        run: |
+          python test/pdf_input.py
+          python test/native_pdf.py
       - name: Check Windows editing and create release executable
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          python test/pdf_input.py
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python test/desktop.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           npm.cmd run build

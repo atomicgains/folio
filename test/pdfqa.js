@@ -39,6 +39,18 @@ export async function pdfRun(m) {
     if (m.name.startsWith('Interaction test') || m.name.startsWith('Advanced check')) {
       document.querySelector('.pdfTop [aria-label^="PDF tools"]').click()
       await wait(200)
+      const action = (label) =>
+        [...document.querySelectorAll('.toolResults button')].find((b) => b.textContent.includes(label))
+      if (!action('Select the saved PDF') || action('Select the saved PDF').disabled)
+        throw Error('Saved PDF folder action unavailable')
+      action('Recognize text').click()
+      await wait(200)
+      if (!document.querySelector('.pdfTools input[webkitdirectory]')?.webkitdirectory)
+        throw Error('Folder OCR requires a directory picker')
+      document.querySelector('[aria-label="Close PDF tools"]').click()
+      await wait(150)
+      document.querySelector('.pdfTop [aria-label^="PDF tools"]').click()
+      await wait(200)
       document.querySelector('.toolResults button').click()
       const frame = () => document.querySelector('.advancedPdf iframe')
       for (let n = 0; n < 130 && (!frame() || document.querySelector('.advWait')); n++) await wait(120)

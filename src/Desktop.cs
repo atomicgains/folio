@@ -1092,7 +1092,10 @@ class Desktop : Form
                 Home();
                 break;
             case "folder":
-                Process.Start("explorer.exe", "\"" + (current != null ? Path.GetDirectoryName(current) : Boot.Root) + "\"");
+                // The host selects its own saved file. Never take a path from the renderer.
+                string explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
+                string selection = current != null ? "/select,\"" + current + "\"" : "\"" + Boot.Root + "\"";
+                Process.Start(new ProcessStartInfo(explorer, selection) { UseShellExecute = false });
                 break;
             case "setup":
                 Association.Add();
