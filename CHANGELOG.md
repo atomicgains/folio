@@ -2,6 +2,8 @@
 
 ## 3.3.0 beta 1
 
+- Build and launch the Apple silicon and Intel downloads on their respective Mac processors before publication.
+
 - Keep one earlier manual save on phones. Recovery drafts and repeated downloads leave it available. Open it as a separate copy or download it from the file menu.
 - Protect concurrent edits. A stale tab saves a conflict copy instead of replacing a newer version. Stale delete and rename requests are refused.
 - Try to save a recovery draft when the app goes into the background. Ignore late drafts from an earlier session.

@@ -6,7 +6,7 @@
 
 **Mac.** In the Apple menu choose About This Mac. Choose the Apple silicon ZIP for an Apple chip such as M1 or later, or the Intel ZIP for an Intel processor. Transfer the ZIP intact to the Mac. Double-click the ZIP in Finder and drag Folio.app to Applications. Open it from Applications. macOS 13 or newer is required.
 
-The Mac build is ad hoc signed and has no Apple notarization. macOS may block the first launch. Verify the source and checksums before deciding whether to use [Apple’s instructions for an unverified developer](https://support.apple.com/en-nz/guide/mac-help/mh40616/mac). Never disable Gatekeeper or ignore a malware warning. A managed Mac may require an administrator. The initial Mac release still needs a physical Mac launch test.
+The Mac build is ad hoc signed and has no Apple notarization. macOS may block the first launch. Verify the source and checksums before deciding whether to use [Apple’s instructions for an unverified developer](https://support.apple.com/en-nz/guide/mac-help/mh40616/mac). Never disable Gatekeeper or ignore a malware warning. A managed Mac may require an administrator. The release checks launch each package on its native processor. Local installation and Gatekeeper policies can differ.
 
 ## iPhone and Android
 

@@ -28,13 +28,13 @@ jobs:
             .path == ".github/workflows/build.yml" and .head_repository.full_name == $repo and
             .head_sha == $sha and .head_branch == "main" and .conclusion == "success" and
             (.event == "push" or .event == "workflow_dispatch")'
-      - name: Collect only the three release artifacts and check their archives
+      - name: Collect only the four release artifacts and check their archives
         run: |
           set -euo pipefail
           mkdir release
-          gh run download "$RUN" -n Folio-windows-latest -n Folio-macos-15-intel -n Folio-mobile --dir packages
+          gh run download "$RUN" -n Folio-windows-latest -n Folio-macos-15-intel -n Folio-macos-15 -n Folio-mobile --dir packages
           cp "packages/Folio-windows-latest/Folio 3.3.exe" release/Folio-3.3-Windows-x64.exe
-          cp "packages/Folio-macos-15-intel/Folio 3.3 - Mac Apple silicon.zip" release/Folio-3.3-macOS-Apple-Silicon.zip
+          cp "packages/Folio-macos-15/Folio 3.3 - Mac Apple silicon.zip" release/Folio-3.3-macOS-Apple-Silicon.zip
           cp "packages/Folio-macos-15-intel/Folio 3.3 - Mac Intel.zip" release/Folio-3.3-macOS-Intel.zip
           cp "packages/Folio-mobile/Folio-3.3-Mobile.zip" release/
           cd release

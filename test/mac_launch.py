@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory() as directory:
         time.sleep(10)
         if process.poll() is not None:
             raise RuntimeError(f"Folio exited early with status {process.returncode}")
-        print("Native Folio process remained open for 10 seconds")
+        print(f"PASS {kind} ({platform.machine()}) native Folio launch for 10 seconds")
     finally:
         if process.poll() is None:
             process.terminate()
