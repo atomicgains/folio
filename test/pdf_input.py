@@ -22,7 +22,7 @@ r=PdfReader(str(p));print(list(r.get_fields().keys()),[[str(ref.get_object().get
 # copy exercises document-level structures that simple page-only saves can lose.
 from pypdf import PdfWriter
 from pypdf.annotations import Link
-from pypdf.generic import NameObject, DictionaryObject, ArrayObject, TextStringObject
+from pypdf.generic import NameObject, DictionaryObject, ArrayObject, TextStringObject, DecodedStreamObject
 
 writer = PdfWriter(clone_from=r)
 parent = writer.add_outline_item(title='Visit',page_number=0)
@@ -37,4 +37,14 @@ writer.root_object[NameObject('/OCProperties')]=DictionaryObject({
     NameObject('/OCGs'):ArrayObject([layer]),
     NameObject('/D'):DictionaryObject({NameObject('/Order'):ArrayObject([layer]),NameObject('/ON'):ArrayObject([layer])})
 })
+# Exercise reachable layer content and a link using a named destination. A
+# combine operation can legitimately discard unreferenced catalog entries.
+page=writer.pages[0]
+page["/Resources"][NameObject("/Properties")]=DictionaryObject({NameObject("/Agenda"):layer})
+stream=DecodedStreamObject()
+stream.set_data(b"/OC /Agenda BDC\nq 0.1 0.3 0.8 rg 56 705 115 2 re f Q\nEMC\n")
+page[NameObject("/Contents")]=ArrayObject([page.raw_get("/Contents"),writer._add_object(stream)])
+for ref in page["/Annots"]:
+    if ref.get_object().get("/Subtype")=="/Link":
+        ref.get_object()[NameObject("/Dest")]=TextStringObject("Schedule")
 writer.write('build/Layered sample.pdf')

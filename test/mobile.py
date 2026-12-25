@@ -186,6 +186,10 @@ def run(engine, url):
         assert "Schedule" in page.get_by_label("Recognized text").input_value()
         scan = PdfReader(download_copy("Folio-searchable-2.pdf"))
         assert "Schedule" in scan.pages[0].extract_text()
+        def check_size(sheet):
+            size = (round(sheet.mediabox.width), round(sheet.mediabox.height))
+            assert size == (612, 792), size
+        check_size(scan.pages[0])
         press("Close PDF tools")
         tools("Recognize text")
         press("All pages")
@@ -193,6 +197,8 @@ def run(engine, url):
         page.get_by_label("Recognized text").wait_for(timeout=90000)
         full=PdfReader(download_copy("Folio-searchable-pages.pdf"))
         assert len(full.pages)==2 and "Schedule" in full.pages[1].extract_text()
+        for sheet in full.pages:
+            check_size(sheet)
         press("Close PDF tools")
         tools("Recognize text")
         page.get_by_label("Scan multiple PDFs").set_input_files([path/"Folio-selection.pdf",path/"Folio-searchable-2.pdf"])
@@ -201,7 +207,10 @@ def run(engine, url):
         with ZipFile(download_copy("Folio-searchable-files.zip")) as batch:
             assert len(batch.namelist())==2
             for name in batch.namelist():
-                assert "Schedule" in PdfReader(BytesIO(batch.read(name))).pages[0].extract_text()
+                sheet = PdfReader(BytesIO(batch.read(name))).pages[0]
+                check_size(sheet)
+                recognized = sheet.extract_text()
+                assert "Schedule" in recognized, (name, repr(recognized[:180]))
         press("Close PDF tools")
         print(engine.name, "PASS OCR on all pages and multiple files",flush=True)
         print(engine.name, "PASS extract, split and offline OCR with searchable text", flush=True)
