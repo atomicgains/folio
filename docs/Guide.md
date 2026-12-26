@@ -1,8 +1,8 @@
-# Folio 3.5 user guide
+# Folio 3.6 user guide
 
 ## Get started
 
-**Windows.** Run the Folio executable from a permanent folder. The GitHub download is named `Folio-3.5-Windows-x64.exe`. Windows x64 needs the Edge WebView2 Runtime and .NET Framework 4.8. A local build may show an unknown-publisher warning. Check its origin and checksum first. If Folio is already installed, launch it from Start. Close earlier versions after saving your work.
+**Windows.** Run the Folio executable from a permanent folder. The GitHub download is named `Folio-3.6-Windows-x64.exe`. Windows x64 needs the Edge WebView2 Runtime and .NET Framework 4.8. A local build may show an unknown-publisher warning. Check its origin and checksum first. If Folio is already installed, launch it from Start. Close earlier versions after saving your work.
 
 **Mac.** In the Apple menu choose About This Mac. Choose the Apple silicon ZIP for an Apple chip such as M1 or later, or the Intel ZIP for an Intel processor. Transfer the ZIP intact to the Mac. Double-click the ZIP in Finder and drag Folio.app to Applications. Open it from Applications. macOS 13 or newer is required.
 
@@ -82,14 +82,26 @@ Choose a template or create a blank document. Use Insert for pictures, tables an
 
 **Spelling** automatically underlines likely errors after you pause typing. Click the indicator or press F7 to review suggestions, add words to your local dictionary, change between UK and US English, or turn automatic checking off. The count covers all detected matches. The first 1,500 marks are drawn for responsiveness. This check covers Word documents. Phone text-entry fields can also use the device keyboard’s spelling features.
 
-## AI check
+## AI Writing Checker
 
-**AI check** runs Pattern Check 3.1 on your device. In Word, use the status bar or **Tools → AI check**. In the regular PDF viewer and slide editor, use the top toolbar. Swipe the toolbar sideways on a small screen.
+**Start with text.** Choose **AI Writing Checker** on the Folio home screen. Paste or type an English draft and choose **Check draft**. To check part of it, highlight that passage and choose **Check selection**. **Open .txt or .md** reads a local UTF-8 text or Markdown file and checks it immediately.
 
-1. Highlight text first to start with **Selected text**. With no selection, Folio checks the whole file. The menu at the top of the report switches between the two.
-2. Review the overall score and the separate wording, style and rhythm readings. Expand the word pairs and structure sections for examples. Longer texts also have passage scores. In whole-document Word reports, a paragraph link takes you to the relevant text.
-3. To compare a revision, choose **Compare drafts**, then **Paste another draft**. Paste the revision and choose **Check draft**. The difference is measured in score points. This leaves the document unchanged. Closing clears the comparison.
-4. **Copy scores** copies numerical readings, labels and counts without the file name, phrases or excerpts.
+**Start with a document.** In Word, use the status bar or **Tools → AI Writing Checker**. In the regular PDF viewer and slide editor, use the top toolbar. Swipe the toolbar sideways on a small screen. Highlighting text before opening the checker starts with **Selected text**. Without a selection it reads the whole file. The source menu switches between the two.
+
+### Understand the report
+
+Pattern Check 3.3 combines three signals. Wording uses individual words and word pairs. Style examines common words and abstract word forms. Rhythm examines sentence lengths, repetition and punctuation. Their underlying values are weighted 56%, 14% and 30% before conversion to a score. Averaging the displayed rounded numbers will give a different result.
+
+- Expand **Which word pairs affected the score?** to see examples in both directions. Longer drafts also have separate passage scores.
+- **Structure and punctuation** lists every match in groups of 20. Choose **Review** to highlight an example. In a whole-document Word report, the paragraph link selects the original text. These counts and editing suggestions are independent of the model score.
+- **Copy scores** copies numerical readings, labels and counts. The file name, phrases and excerpts stay out of the report.
+
+### Try a revision
+
+1. Choose an example under **Test a wording change** or highlight words in the text panel and choose **Test wording**.
+2. Edit **Replacement wording** to see the revised score for the entire sample and which component moved most. Check that the change is accurate and reads naturally.
+3. **Apply to draft** updates a working copy. **Undo** reverses an applied edit. Typing directly into the draft clears the edit history. Your source document stays unchanged. **Copy draft** before closing if you want to keep a revision.
+4. For a different version, choose **Compare drafts** to hold the current score. Paste or import another draft and check it. The difference is measured in points. Closing clears the draft and comparison.
 
 | Score | Interpretation |
 | --- | --- |

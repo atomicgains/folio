@@ -1,5 +1,12 @@
 # Changes
 
+## 3.6.0 beta 1
+
+- Open **AI Writing Checker** from Home or an editor. Check a draft, a highlighted selection, plain text, Markdown or an entire supported document offline.
+- Use the Pattern Check 3.3 review tools with the same model weights. Inspect every matching structure, preview edits in context, compare the score and undo changes in a temporary draft.
+- Handle numeric commas and individual em dashes correctly in the structure report. Hide inline image markers and normalise Windows line endings in the text view.
+- Allow repeat mobile builds to clear obsolete hashed CSS chunks alongside generated JavaScript.
+
 ## 3.5.0 beta 1
 
 - Added **AI check** for English prose in DOCX, PDF and PPTX. Check highlighted text or the entire file offline with Pattern Check 3.1.

@@ -1,4 +1,6 @@
 import { mac, mod, shortcut } from './bridge'
+import PatternCheck from './PatternCheck'
+import { Activity } from 'lucide-react'
 import React, { useState, useEffect } from 'react'
 import {
   Presentation,
@@ -271,7 +273,7 @@ function Settings({ registered }) {
       <Shortcuts />
       <h2>About Folio</h2>
       <p>
-        Folio 3.5 for {mac ? 'macOS' : 'Windows x64'}. Word and PowerPoint editing use EigenPal editors.
+        Folio 3.6 for {mac ? 'macOS' : 'Windows x64'}. Word and PowerPoint editing use EigenPal editors.
         PDF editing uses EmbedPDF. Saved signature libraries use{' '}
         {mac ? 'macOS Keychain protection' : 'Windows Data Protection'}. Complex layouts and unavailable
         fonts can look different in other editors. Save a copy when layout is critical.
@@ -288,6 +290,7 @@ function Settings({ registered }) {
   )
 }
 export default function Home({ data }) {
+  const [checking, setChecking] = useState(false)
   const [page, setPage] = useState('home')
   const nav = [
     ['home', 'Home', House],
@@ -296,6 +299,7 @@ export default function Home({ data }) {
   ]
   useEffect(() => {
     const key = (e) => {
+      if (e.target?.closest?.('.patternCheck')) return
       if (mod(e) && ['o', 'n'].includes(e.key.toLowerCase())) {
         e.preventDefault()
         if (e.key.toLowerCase() === 'n') send('new', { key: 'blank' })
@@ -311,6 +315,7 @@ export default function Home({ data }) {
   }, [])
   return (
     <div className="home">
+      {checking && <PatternCheck close={() => setChecking(false)} />}
       <aside className="rail">
         <div className="brand">
           <img src="logo.png" width="38" height="38" alt="" />
@@ -327,6 +332,10 @@ export default function Home({ data }) {
         <button className="pdfShortcut" onClick={() => send('new', { key: 'slides' })}>
           <Presentation size={18} />
           New slides
+        </button>
+        <button className="pdfShortcut writingShortcut" onClick={() => setChecking(true)}>
+          <Activity size={18} />
+          AI Writing Checker
         </button>
         <nav>
           {nav.map(([id, label, Icon]) => (

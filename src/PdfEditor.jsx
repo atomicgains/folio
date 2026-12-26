@@ -424,7 +424,7 @@ export default function PdfEditor({ file, toast }) {
     const unsubs = []
     const root = container.current
     const press = (e) => {
-      if (e.target.closest?.('[aria-label="Replace text"], [aria-label="AI check"]')) capture()
+      if (e.target.closest?.('[aria-label="Replace text"], [aria-label="AI Writing Checker"]')) capture()
       else recentSelection.current = null
     }
     window.addEventListener('pointerdown', press, true)
@@ -645,7 +645,7 @@ export default function PdfEditor({ file, toast }) {
           click={() => instance.current.get('shell').open('thumbnails')}
         />
         <Action label="AI phrases" icon={ScanText} disabled={!ready} click={() => setPhrases(true)} />
-        <Action label="AI check" icon={Activity} disabled={!ready} click={checkPDF} />
+        <Action label="AI Writing Checker" icon={Activity} disabled={!ready} click={checkPDF} />
         <Action label="Add text" icon={Type} disabled={!ready} click={() => command('tool:free-text')} />
         <Action label="Replace text" icon={Replace} disabled={!ready} click={offerEdit} />
         <Action

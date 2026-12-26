@@ -302,7 +302,7 @@ function selectedSlideText(editor) {
   const root = part && nodeById(part, sel.nodeId)
   const fail = () => {
     throw Error(
-      'This selection cannot be read. Copy the passage and use Paste another draft in AI check.'
+      'This selection cannot be read. Copy the passage and use Paste another draft in AI Writing Checker.'
     )
   }
   if (!root || sel.diagramNode) return fail()
@@ -586,7 +586,7 @@ export default function Slides({ file, toast }) {
           onClick={() => action('duplicateSlide')}
           disabled={!position}
         />
-        <Button label="AI check" icon={Activity} disabled={!position} onClick={checkSlides} />
+        <Button label="AI Writing Checker" icon={Activity} disabled={!position} onClick={checkSlides} />
         <Button
           label="AI phrases"
           icon={ScanText}

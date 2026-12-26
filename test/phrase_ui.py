@@ -91,8 +91,8 @@ def exercise(page, path, ext):
     press("Close AI phrases")
     # The document reader, classifier and secondary analysis must all work
     # with the origin disabled and after the existing phrase report closes.
-    press("AI check")
-    check = page.get_by_role("dialog", name="AI check", exact=True)
+    press("AI Writing Checker")
+    check = page.get_by_role("dialog", name="AI Writing Checker", exact=True)
     check.locator(".pcSummary,.pcAdvice").wait_for()
     assert not check.get_by_role("alert").count(), check.inner_text()
     assert check.evaluate("d=>d.scrollWidth<=d.clientWidth")
@@ -111,7 +111,7 @@ def exercise(page, path, ext):
     assert "Baseline 98" in check.inner_text()
     assert check.evaluate("d=>d.scrollWidth<=d.clientWidth")
     page.screenshot(path=path/("pattern-"+ext+".png"))
-    press("Close AI check")
+    press("Close AI Writing Checker")
     print("PASS offline Pattern Check",ext,flush=True)
     if ext=='pptx':
         # Dismiss only our deliberately unsaved synthetic notes.

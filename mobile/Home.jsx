@@ -1,3 +1,5 @@
+import PatternCheck from '../src/PatternCheck'
+import { Activity } from 'lucide-react'
 import React, { useState } from 'react'
 import {
   FolderOpen,
@@ -73,6 +75,7 @@ export default function PhoneHome({
   showHelp,
   closeHelp,
 }) {
+  const [checking, setChecking] = useState(false)
   const [more, setMore] = useState(false)
   const [selected, select] = useState(null)
   const timestamp = (time) =>
@@ -122,6 +125,12 @@ export default function PhoneHome({
             </span>
           </span>
         </button>
+        <button className="phoneChecker" onClick={() => setChecking(true)}>
+          <Activity size={20} />
+          AI Writing Checker
+          <ChevronRight size={18} />
+        </button>
+        {checking && <PatternCheck close={() => setChecking(false)} />}
         <div className="mSection">
           <h2>Create</h2>
           <button className="mText" onClick={() => setMore(!more)} aria-expanded={more}>

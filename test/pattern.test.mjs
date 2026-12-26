@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { createReport, collect, locate, summary, limit } from '../src/pattern/report.mjs'
+import { readDraft, movement, previewText } from '../src/pattern/drafts.mjs'
 import makeChecker from '../src/pattern/engine.mjs'
 import findCues from '../src/pattern/ending.mjs'
 import scan from '../src/pattern/rhetoric.mjs'
@@ -11,7 +12,7 @@ const bytes = file('../src/pattern/weights.json')
 const model = JSON.parse(bytes)
 const analyze = createReport(model)
 const sample = file('./pattern-sample.txt')
-test('Pattern Check 3.1 retains the supplied weights, boundaries and reference reading', () => {
+test('Pattern Check 3.3 retains the supplied weights, boundaries and reference reading', () => {
   assert.equal(
     createHash('sha256').update(bytes).digest('hex'),
     'e06db528ea1152f1627a5ffacc1d38b36558fade403868717590d1ade075a456'
@@ -111,4 +112,64 @@ test('Text reader maps excerpts back to the correct paragraph, stops on cancella
   await assert.rejects(collect([{ text: 'a'.repeat(limit) }, { text: 'b' }], c.signal), /160,000/)
   c.abort()
   await assert.rejects(collect(blocks, c.signal), { name: 'AbortError' })
+})
+
+test('3.3 retains every structure match, skips numeric group commas and locates each dash', () => {
+  assert.equal(scan('Light, flexible and tough. '.repeat(47)).rows[0].examples.length, 47)
+  assert.equal(
+    scan('More than 45,000 people have these shoes, and the 50% discount is still running.').rows[0]
+      .count,
+    0
+  )
+  const line = 'The first — the next — the last. One — two — three — four.'
+  const hits = scan(line).rows[7].examples
+  assert.equal(hits.length, 5)
+  assert.equal(new Set(hits.map((h) => h.start)).size, 5)
+  for (const hit of hits) assert.equal(line.slice(hit.start, hit.end), '—')
+})
+test('The wording preview uses the same weighted margins and score as a full scan', () => {
+  const text = 'The new shoes, shown above. ' + sample
+  const original = analyze(text)
+  const caption = original.suggestions.find((i) => i.category === 'Caption fragment')
+  assert.equal(caption.suggestion, 'The new shoes are shown above.')
+  const revision = previewText(text, caption, caption.suggestion)
+  assert.equal(revision, caption.suggestion + ' ' + sample)
+  const trial = analyze(revision, true)
+  const final = analyze(revision)
+  assert.deepEqual(trial.contributions, final.contributions)
+  assert.equal(
+    trial.contributions.reduce((a, b) => a + b),
+    trial.margin
+  )
+  assert.equal(trial.score, final.score)
+  assert.equal(original.score, 98)
+  assert.equal(trial.score, 97)
+  assert.equal(movement(original, trial), 'Wording moved the underlying signal down most.')
+  assert.equal(movement(original, original), 'No measurable change to the three signals.')
+  assert.ok(!final.suggestions.some((i) => i.category === 'Caption fragment'))
+  assert.equal(analyze('The moment your dog sits, praise.').suggestions[0].suggestion, 'praise your dog')
+})
+test('A highlighted edit preserves the rest of a draft and refuses stale ranges', () => {
+  const source = 'First 👋\nSecond line\nLast'
+  const i = source.indexOf('Second')
+  const selected = { start: i, end: i + 6, source: 'Second' }
+  assert.equal(previewText(source, selected, 'Middle'), 'First 👋\nMiddle line\nLast')
+  assert.throws(() => previewText(' ' + source, selected, 'Changed'), /Select the passage/)
+  assert.throws(() => previewText(source, selected, 'a'.repeat(limit)), /160,000/)
+})
+test('Local text and Markdown import handles Windows line endings and rejects invalid inputs', async () => {
+  assert.equal(await readDraft(new File(['One\r\nTwo\rThree'], 'test.MD')), 'One\nTwo\nThree')
+  await assert.rejects(readDraft(new File(['abc'], 'test.exe')), /txt/)
+  await assert.rejects(readDraft(new File([new Uint8Array([0xff, 0xfe])], 'bad.txt')), /UTF-8/)
+  await assert.rejects(readDraft(new File(['a\0b'], 'broken.txt')), /UTF-8/)
+  await assert.rejects(readDraft(new File(['xyz'.repeat(limit)], 'huge.md')), /160,000/)
+  await assert.rejects(readDraft(new File(['  '], 'empty.txt')), /empty/)
+})
+
+test('Image placeholders and Windows line breaks do not leak into the review pane', async () => {
+  const { text } = await collect(
+    [{ text: '\uFFFC' }, { text: 'Left\uFFFCRight' }, { text: 'New\r\nline' }],
+    new AbortController().signal
+  )
+  assert.equal(text, 'Left Right\nNew\nline')
 })

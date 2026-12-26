@@ -79,6 +79,30 @@ def run(engine, url):
             context.set_offline(True)
         page.reload()
         ready()
+        press("AI Writing Checker")
+        review = page.get_by_role("dialog", name="AI Writing Checker", exact=True)
+        sample = Path("test/pattern-sample.txt").read_text(encoding="utf8")
+        trial = "The new shoes, shown above. " + sample
+        review.get_by_label("Import writing sample").set_input_files(
+            dict(name="example.md", mimeType="text/markdown", buffer=trial.encode()))
+        review.locator(".pcSummary").wait_for()
+        assert review.evaluate("d=>d.scrollWidth<=d.clientWidth")
+        review.locator(".pcOptions summary").tap()
+        review.locator(".pcOption").first.tap()
+        review.locator(".pcChange strong").wait_for()
+        assert review.get_by_label("Replacement wording").input_value() == "The new shoes are shown above."
+        shot("writing-preview")
+        press("Apply to draft")
+        review.locator(".pcSummary").wait_for()
+        assert review.get_by_label("Text to check").input_value().startswith("The new shoes are shown above.")
+        press("Undo")
+        review.locator(".pcSummary").wait_for()
+        assert review.get_by_label("Text to check").input_value() == trial
+        press("Close AI Writing Checker")
+        press("AI Writing Checker")
+        assert review.get_by_label("Text to check").input_value() == ""
+        press("Close AI Writing Checker")
+        print(engine.name, "PASS standalone offline checker, local import, preview and undo", flush=True)
         press("Blank document")
         page.locator(".docx-page").first.wait_for()
         type_text("Type text", "Documment written on a phone")

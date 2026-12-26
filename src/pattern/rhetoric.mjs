@@ -22,7 +22,7 @@ function structureScan(raw, examples = true) {
   const mark = (i, part, num = 1) => {
     const r = rows[i]
     r.count += num
-    if (examples && r.examples.length < 3)
+    if (examples)
       r.examples.push({ start: part.start, end: part.end, text: raw.slice(part.start, part.end) })
   }
   const sentences = []
@@ -39,12 +39,26 @@ function structureScan(raw, examples = true) {
       size = w.length
     const rec = { t, w, size, start, end: start + s.length }
     const dash = (s.match(/—/g) || []).length
-    if (dash) mark(7, rec, dash)
+    if (dash) {
+      rows[7].count += dash
+      // Keep offsets for each mark, without allocating a context string per dash.
+      if (examples)
+        for (const hit of s.matchAll(/—/g)) {
+          const at = start + hit.index
+          rows[7].examples.push({
+            start: at,
+            end: at + 1,
+            text: '—',
+            spot: Math.min(hit.index, 155),
+            after: Math.min(rec.end - at - 1, 155),
+          })
+        }
+    }
     n += size
     if (!size) continue
     sentences.push(rec)
     if (size > 300 || s.length > 4000) continue
-    const groups = t.split(/[:;—]/)
+    const groups = t.replace(/(\d),(?=\d)/g, '$1').split(/[:;—]/)
     for (const group of groups) {
       const parts = group
         .trim()

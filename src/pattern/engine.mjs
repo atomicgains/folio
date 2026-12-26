@@ -237,11 +237,13 @@ function makeChecker(MODEL) {
       while (Array.isArray(node)) node = tree[features[node[0]] <= node[1] ? node[2] : node[3]]
       tempo += node
     }
-    const margin = 0.56 * a.margin + 0.14 * b.margin + 0.3 * tempo
+    const contributions = [0.56 * a.margin, 0.14 * b.margin, 0.3 * tempo]
+    const margin = contributions[0] + contributions[1] + contributions[2]
     const score = scale(margin)
     return {
       score,
       margin,
+      contributions,
       band: band(score),
       lex: scale(a.margin),
       style: scale(b.margin),

@@ -234,12 +234,12 @@ function Footer({
       </button>
       <button
         className="phraseStat"
-        title="Check for AI writing patterns"
+        title="AI Writing Checker"
         disabled={!ed}
         onMouseDown={(e) => e.preventDefault()}
         onClick={showCheck}
       >
-        <Activity size={16} /> AI check
+        <Activity size={16} /> AI Writing Checker
       </button>
       <span className="fileState" title={path || 'Choose Save to create a DOCX file'}>
         {status === 'Saved' || status === 'Recovery copy saved' ? <Check size={14} /> : null}
@@ -566,7 +566,7 @@ export default function Editor({ file, toast }) {
       </M.Row>
       <M.Row onSelect={showCount}>Word count</M.Row>
       <M.Row onSelect={showPhrases}>AI phrases</M.Row>
-      <M.Row onSelect={showCheck}>AI check</M.Row>
+      <M.Row onSelect={showCheck}>AI Writing Checker</M.Row>
       <M.Separator />
       <M.Row shortcut="F9" onSelect={toggleMode}>
         Focus mode

@@ -62,7 +62,8 @@ module.exports = function buildSite(assets) {
       continue
     if (!fs.lstatSync(file).isFile()) throw Error('Unexpected directory or link in phone build')
     if (!files.has(relative)) {
-      if (!/^(chunk-|Slides-|Editor-|PdfEditor-)[A-Za-z0-9_-]+\.js$/.test(name))
+      // Rebuilds can leave a previous, hashed CSS chunk as well as JS.
+      if (!/^(chunk-|Slides-|Editor-|PdfEditor-)[A-Z0-9]{8}\.(js|css)$/.test(name))
         throw Error('Unknown file in phone build: ' + name)
       fs.unlinkSync(file)
     }
