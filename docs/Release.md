@@ -6,7 +6,7 @@ Follow [the build instructions](../README.md). Use the package lockfile, a fresh
 
 ## Run the checks
 
-The release workflow collects four artifacts from a single successful main build. Each Mac job checks the runner CPU, builds only its native architecture, verifies its bundle and launches the extracted ZIP. The Apple silicon artifact comes from `macos-15`, and the Intel artifact comes from `macos-15-intel`. A launch test does not establish notarization or interactive editing coverage.
+The release workflow collects four artifacts from a single successful main build. Each Mac job checks the runner CPU, builds only its native architecture, verifies its bundle and launches the extracted ZIP. The Apple silicon artifact comes from `macos-26`, and the Intel artifact comes from `macos-15-intel`. A launch test does not establish notarization or interactive editing coverage.
 
 ```sh
 npm test
