@@ -1,0 +1,242 @@
+.phraseReport.patternCheck {
+  width: min(750px, calc(100vw - 20px));
+  overflow: hidden;
+}
+.patternCheck > header,
+.patternCheck > .phraseControls {
+  flex-shrink: 0;
+}
+.patternCheck .phraseControls {
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--line);
+}
+.patternCheck .phraseControls button:hover,
+.patternCheck .pcPassage button:hover {
+  color: var(--accent);
+  background: var(--wash);
+}
+.patternCheck select {
+  color: var(--fg);
+  font: inherit;
+  max-width: 100%;
+}
+.pcBody {
+  padding: 19px 24px 20px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  min-height: 0;
+}
+.pcBody p {
+  margin: 7px 0;
+  color: var(--muted);
+}
+.pcSummary,
+.pcAdvice,
+.pcCompare {
+  background: var(--wash);
+  border-radius: 13px;
+  padding: 17px 21px;
+  margin-bottom: 13px;
+}
+.pcCompare button {
+  float: right;
+}
+.pcResult {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.pcResult > strong {
+  font-size: 50px;
+  line-height: 1.1;
+  font-weight: 650;
+  color: var(--accent);
+  letter-spacing: -2px;
+}
+.pcResult h3 {
+  font-size: 22px;
+  margin: 0;
+}
+.pcResult span,
+.pcKey,
+.pcMetrics span,
+.pcLimit,
+.pcCompare {
+  color: var(--muted);
+  font-size: 13px;
+}
+.pcKey,
+.pcMetrics {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+.pcKey span:last-child {
+  text-align: right;
+}
+.pcScale {
+  position: relative;
+  height: 8px;
+  background: linear-gradient(to right, #639de5 0 30%, #b6c4d7 30% 70%, #da8941 70%);
+  border-radius: 8px;
+  margin: 19px 4px 9px;
+}
+.pcScale > span {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: var(--fg);
+  border: 3px solid var(--surface);
+  transform: translate(-50%, -4px);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--fg);
+}
+.pcMetrics {
+  margin-top: 18px;
+  gap: 9px;
+}
+.pcMetrics > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px 13px;
+  flex: 1;
+}
+.pcMetrics strong {
+  font-size: 18px;
+}
+.pcSummary p {
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+.pcBody details {
+  border-bottom: 1px solid var(--line);
+  padding: 0 3px 2px;
+}
+.pcBody summary {
+  cursor: pointer;
+  padding: 11px 0;
+  color: var(--accent);
+  font-weight: 600;
+}
+.pcBody details details {
+  margin-left: 11px;
+  border: 0;
+}
+.pcBody details details summary {
+  padding: 6px 0 8px;
+  color: var(--fg);
+}
+.pcBody .pcPassage {
+  margin: 4px 0 11px;
+  padding: 4px 12px 10px;
+  border-left: 3px solid var(--brand);
+  background: var(--wash);
+}
+.pcPassage p {
+  color: var(--fg);
+  white-space: pre-wrap;
+  max-height: 180px;
+  overflow: auto;
+}
+.pcPassage button {
+  color: var(--accent);
+  font-weight: 600;
+}
+.pcNote {
+  margin-bottom: 14px;
+}
+.pcTerms {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 13px;
+  gap: 6px;
+  margin: 12px 0;
+}
+.pcTerms span {
+  border-radius: 6px;
+  padding: 4px 8px;
+  background: var(--wash);
+}
+.pcDraft {
+  margin-bottom: 14px;
+}
+.pcBody textarea {
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  display: block;
+  width: 100%;
+  height: 105px;
+  resize: vertical;
+  border-radius: 9px;
+  padding: 12px;
+  border: 1px solid var(--line);
+}
+.pcBody .pcDraft button {
+  margin-top: 9px;
+  padding: 9px 16px;
+  border-radius: 7px;
+  background: var(--brand);
+  color: white;
+  font-weight: 600;
+}
+.pcBody .pcDraft button:disabled {
+  opacity: 0.6;
+}
+.pcBody .pcLimit {
+  margin-top: 17px;
+}
+@media (max-width: 650px) {
+  .pcBody {
+    padding: 13px;
+  }
+  .pcSummary,
+  .pcAdvice,
+  .pcCompare {
+    padding: 13px;
+  }
+  .pcMetrics > div {
+    padding: 6px 0;
+    flex-direction: column;
+  }
+  .pcKey,
+  .pcMetrics span {
+    font-size: 11px;
+  }
+  .pcResult {
+    gap: 12px;
+  }
+  .pcResult h3 {
+    font-size: 18px;
+  }
+  .pcResult > strong {
+    font-size: 43px;
+  }
+  .patternCheck .phraseControls {
+    gap: 6px;
+    padding-bottom: 10px;
+  }
+  .patternCheck .phraseControls button {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  .patternCheck select {
+    width: 100%;
+  }
+}
+@media (max-height: 530px) {
+  .phraseReport.patternCheck {
+    overflow: auto;
+  }
+  .pcBody {
+    overflow: visible;
+  }
+}

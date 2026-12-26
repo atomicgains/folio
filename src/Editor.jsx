@@ -8,6 +8,7 @@ import {
   Focus,
   SpellCheck,
   ScanText,
+  Activity,
   Keyboard,
   Moon,
   Sun,
@@ -29,6 +30,7 @@ import {
 import { send, listen, toBase64, preparePrint, textOf, words } from './bridge'
 import Find from './Find'
 import PhraseReport from './PhraseReport'
+import PatternCheck from './PatternCheck'
 import { acceptedTextRanges } from '@docx-editor.dev/core'
 import { localFaces } from './wordFonts'
 import Spelling, { useProofing } from './Spelling'
@@ -129,6 +131,7 @@ function Footer({
   toggleSpell,
   showCount,
   showPhrases,
+  showCheck,
 }) {
   const issues = useProofing(ed, rev)
   const [count, setCount] = useState(0),
@@ -229,6 +232,15 @@ function Footer({
       >
         <ScanText size={16} /> AI phrases
       </button>
+      <button
+        className="phraseStat"
+        title="Check for AI writing patterns"
+        disabled={!ed}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={showCheck}
+      >
+        <Activity size={16} /> AI check
+      </button>
       <span className="fileState" title={path || 'Choose Save to create a DOCX file'}>
         {status === 'Saved' || status === 'Recovery copy saved' ? <Check size={14} /> : null}
         {status}
@@ -261,7 +273,14 @@ function Footer({
 // Capture the revision *before* serialisation so a later change stays dirty.
 export default function Editor({ file, toast }) {
   const [phraseScope, setPhraseScope] = useState(null)
+  const ReviewDialog = phraseScope?.check ? PatternCheck : PhraseReport
   function showPhrases() {
+    openReview(false)
+  }
+  function showCheck() {
+    openReview(true)
+  }
+  function openReview(check) {
     if (!ed) return
     const selected =
       ed.getSelectionRange() && !ed.snapshot().selectionCollapsed
@@ -269,7 +288,7 @@ export default function Editor({ file, toast }) {
         : ''
     setFind(null)
     setSpell(false)
-    setPhraseScope({ selected })
+    setPhraseScope({ selected, check })
   }
   function* readDocument() {
     // Field results and accepted text match Word count and spelling. A
@@ -547,6 +566,7 @@ export default function Editor({ file, toast }) {
       </M.Row>
       <M.Row onSelect={showCount}>Word count</M.Row>
       <M.Row onSelect={showPhrases}>AI phrases</M.Row>
+      <M.Row onSelect={showCheck}>AI check</M.Row>
       <M.Separator />
       <M.Row shortcut="F9" onSelect={toggleMode}>
         Focus mode
@@ -622,6 +642,7 @@ export default function Editor({ file, toast }) {
       </div>
       <Footer
         showPhrases={showPhrases}
+        showCheck={showCheck}
         showCount={showCount}
         toggleSpell={toggleSpell}
         ed={ed}
@@ -633,7 +654,7 @@ export default function Editor({ file, toast }) {
         focus={focus}
       />
       {phraseScope && ed && (
-        <PhraseReport
+        <ReviewDialog
           source="Document"
           selection={phraseScope.selected}
           read={readDocument}

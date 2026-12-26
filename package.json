@@ -1,13 +1,13 @@
 {
   "name": "folio-desktop",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "description": "Offline DOCX, PDF and PPTX editor for Windows and macOS",
   "scripts": {
     "build": "node build.cjs",
     "build:qa": "node build.cjs --qa",
     "build:mac": "node build.cjs --mac",
     "build:mobile": "node build.cjs --mobile",
-    "test": "node --test test/storage.test.cjs test/pages.test.mjs test/phrases.test.mjs",
+    "test": "node --test test/storage.test.cjs test/pages.test.mjs test/phrases.test.mjs test/pattern.test.mjs",
     "format": "prettier --write \"src/*.{js,jsx,css}\" \"mac/*.cjs\" \"test/*.{js,cjs}\" \"tools/*.{cjs,mjs}\" build.cjs"
   },
   "license": "ISC",

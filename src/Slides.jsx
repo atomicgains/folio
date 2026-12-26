@@ -1,7 +1,15 @@
 import React, { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { PptxEditor, useEditorCommand, useSlideshow } from '@pptx-editor.dev/react'
 import PhraseReport from './PhraseReport'
-import { shapeTreeOf, is, elements, textOf as elementText } from '@pptx-editor.dev/core/store'
+import PatternCheck from './PatternCheck'
+import {
+  nodeById,
+  xmlPartOf,
+  shapeTreeOf,
+  is,
+  elements,
+  textOf as elementText,
+} from '@pptx-editor.dev/core/store'
 import { onEditorEvent, exportSlidePng, notesText } from '@pptx-editor.dev/core/editor'
 import { setHarfBuzzWasmUrl } from '@pptx-editor.dev/core/layout'
 import {
@@ -18,6 +26,7 @@ import {
   Copy,
   Search,
   ScanText,
+  Activity,
   CircleHelp,
   X,
   Play,
@@ -271,6 +280,57 @@ function* slidePassages(editor) {
   }
 }
 
+// Editor selections use paragraph-relative UTF-16 offsets, including for
+// backwards drags. Reading the package avoids touching the system clipboard.
+function selectedSlideText(editor) {
+  const notes = window.getSelection()
+  if (
+    notes &&
+    !notes.isCollapsed &&
+    notes.anchorNode?.parentElement?.closest('.slideSurface [contenteditable=true]')
+  )
+    return notes.toString()
+  const active = document.activeElement
+  if (active?.matches('.slideSurface textarea') && active.selectionStart !== active.selectionEnd)
+    return active.value.slice(active.selectionStart, active.selectionEnd)
+  const { selection: sel, currentSlide } = editor.snapshot()
+  if (sel?.kind !== 'text') return ''
+  const [a, b] = [sel.anchor, sel.focus].sort((u, v) => u.paragraph - v.paragraph || u.offset - v.offset)
+  if (a.paragraph === b.paragraph && a.offset === b.offset) return ''
+  const { store, info } = editor.session
+  const part = xmlPartOf(store.package, info.slides[currentSlide].partName)
+  const root = part && nodeById(part, sel.nodeId)
+  const fail = () => {
+    throw Error(
+      'This selection cannot be read. Copy the passage and use Paste another draft in AI check.'
+    )
+  }
+  if (!root || sel.diagramNode) return fail()
+  let target = root
+  if (sel.cell) {
+    const table = elements(elements(root).find((x) => is(x, 'a:graphic'))).find((x) =>
+      is(x, 'a:graphicData')
+    )
+    const grid = elements(table).find((x) => is(x, 'a:tbl'))
+    const row = elements(grid).filter((x) => is(x, 'a:tr'))[sel.cell.row]
+    target = elements(row).filter((x) => is(x, 'a:tc'))[sel.cell.column]
+  }
+  const body = elements(target).find((x) => is(x, 'a:txBody') || is(x, 'p:txBody'))
+  if (!body) return fail()
+  const ps = elements(body).filter((n) => is(n, 'a:p'))
+  if (!ps[b.paragraph]) return fail()
+  return ps
+    .slice(a.paragraph, b.paragraph + 1)
+    .map((p, i) => {
+      const text = elements(p)
+        .map((run) =>
+          is(run, 'a:br') ? '\n' : is(run, 'a:r') || is(run, 'a:fld') ? elementText(run) : ''
+        )
+        .join('')
+      return text.slice(i === 0 ? a.offset : 0, i + a.paragraph === b.paragraph ? b.offset : undefined)
+    })
+    .join('\n')
+}
 export default function Slides({ file, toast }) {
   const port = useRef(null),
     editor = useRef(null),
@@ -291,6 +351,14 @@ export default function Slides({ file, toast }) {
           : 'New presentation'
   )
   const [phrases, setPhrases] = useState(false)
+  const [check, setCheck] = useState(null)
+  function checkSlides() {
+    try {
+      setCheck({ text: selectedSlideText(editor.current) })
+    } catch (e) {
+      toast(e.message || 'Unable to read the highlighted text.')
+    }
+  }
   const [tools, setTools] = useState(false)
   const [rail, setRail] = useState(false)
   const [position, setPosition] = useState(''),
@@ -443,7 +511,7 @@ export default function Slides({ file, toast }) {
     if (result?.ok === false) toast(result.reason || 'This command is unavailable in the current view.')
   }
   const key = useEffectEvent((e) => {
-    if (phrases) return
+    if (phrases || check) return
     if (tools) {
       if (e.key === 'Escape') {
         e.preventDefault()
@@ -518,6 +586,7 @@ export default function Slides({ file, toast }) {
           onClick={() => action('duplicateSlide')}
           disabled={!position}
         />
+        <Button label="AI check" icon={Activity} disabled={!position} onClick={checkSlides} />
         <Button
           label="AI phrases"
           icon={ScanText}
@@ -595,6 +664,14 @@ export default function Slides({ file, toast }) {
           <CommandPort port={port} />
         </PptxEditor>
       </div>
+      {check && (
+        <PatternCheck
+          source="Slides and notes"
+          read={() => slidePassages(editor.current)}
+          selection={check.text}
+          close={() => setCheck(null)}
+        />
+      )}
       {phrases && (
         <PhraseReport
           source="Slides and notes"
