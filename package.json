@@ -14,7 +14,7 @@
   "type": "commonjs",
   "dependencies": {
     "@docx-editor.dev/core": "2.45.1",
-    "@docx-editor.dev/react": "2.45.1",
+    "@docx-editor.dev/react": "2.46.0",
     "@embedpdf/default-fallback-fonts": "1.0.1",
     "@embedpdf/engine-runtime-wasm32": "3.7.0",
     "@embedpdf/viewer": "3.7.0",
