@@ -89,6 +89,30 @@ def exercise(page, path, ext):
         report.get_by_text("1 match",exact=True).wait_for()
         assert count("journey")==1
     press("Close AI phrases")
+    # The document reader, classifier and secondary analysis must all work
+    # with the origin disabled and after the existing phrase report closes.
+    press("AI check")
+    check = page.get_by_role("dialog", name="AI check", exact=True)
+    check.locator(".pcSummary,.pcAdvice").wait_for()
+    assert not check.get_by_role("alert").count(), check.inner_text()
+    assert check.evaluate("d=>d.scrollWidth<=d.clientWidth")
+    source = check.get_by_label("Check text from")
+    if ext == "docx":
+        assert source.input_value() == "selection", check.inner_text()
+        assert "No score" in check.inner_text()
+        source.select_option("all")
+        check.locator(".pcSummary,.pcAdvice").wait_for()
+        assert not check.get_by_role("alert").count(), check.inner_text()
+    source.select_option("paste")
+    check.get_by_label("Text to check").fill(Path("test/pattern-sample.txt").read_text(encoding="utf8"))
+    press("Check draft")
+    check.locator(".pcResult > strong").filter(has_text="98").wait_for()
+    press("Compare drafts")
+    assert "Baseline 98" in check.inner_text()
+    assert check.evaluate("d=>d.scrollWidth<=d.clientWidth")
+    page.screenshot(path=path/("pattern-"+ext+".png"))
+    press("Close AI check")
+    print("PASS offline Pattern Check",ext,flush=True)
     if ext=='pptx':
         # Dismiss only our deliberately unsaved synthetic notes.
         def leave(dialog):

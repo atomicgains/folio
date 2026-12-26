@@ -1,0 +1,15 @@
+Pattern Check 3.1 is an independent browser classifier. No source documents are packed into the model. The sample about digging was written by AI for this demo and was excluded from training. No paid API is needed to run a check.
+
+Training data
+• 65,654 examples from VoightKampffLabs, slop-detect-dataset-v6. The checker learned from matched human and generated texts. Separate document groups supported development and testing. The collection, labels and generated texts carry CC BY 4.0. Human sources retain their own terms. https://huggingface.co/datasets/VoightKampffLabs/slop-detect-dataset-v6 and https://creativecommons.org/licenses/by/4.0/
+• 24,200 examples sampled from Detect-AI by Michał Gromadzki, Anna Wróblewska and Agnieszka Kaliska. The dataset card identifies MIT terms and separate upstream rights. https://huggingface.co/datasets/Majkel1337/Detect-AI
+• 747 examples from the 2026 AI Detector Benchmark, mattc95. https://github.com/mattc95/2026-AI-DETECTOR-BENCHMARK
+• 2,230 English answers from HC3 by Guo et al. (2023). Separate question groups were used for final testing. https://huggingface.co/datasets/Hello-SimpleAI/HC3
+
+Development and evaluation
+• Human–AI Parallel Detection by ephipi, based on Reinhart et al. Used for development. https://huggingface.co/datasets/ephipi/human-ai-parallel-detection
+• Human Detectors by Russell, Karpinska and Iyyer (2025), TELL splits by Ranganath and Creo. Validation supported model selection. Test articles were held out. https://huggingface.co/datasets/suraj-ranganath/tell-human-detectors
+• GEN by Shan et al. How-to and Wikipedia subsets used for evaluation only, with one sampled generation per source. https://huggingface.co/datasets/szyszy/GEN
+• Baseline comparison with the rules in Lynote AI Text Detector at revision 9ba7260. https://github.com/lynote-ai/ai-text-detector
+
+HC3 lists CC BY-SA 4.0 with source-specific conditions. The learned parameters are supplied under CC BY-SA 4.0 to the extent they are protected. See https://creativecommons.org/licenses/by-sa/4.0/ for attribution and sharing terms. The dataset publishers’ terms still apply to their original texts.

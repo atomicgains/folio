@@ -1,12 +1,14 @@
 import { mac, mod, shortcut, scheduleDraft } from './bridge'
 import PdfTools from './PdfTools'
 import PhraseReport from './PhraseReport'
+import PatternCheck from './PatternCheck'
 import AdvancedPdf from './AdvancedPdf'
 import React, { useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
   FolderOpen,
   LayoutGrid,
   ScanText,
+  Activity,
   PenLine,
   PanelsTopLeft,
   Printer,
@@ -238,6 +240,19 @@ export default function PdfEditor({ file, toast }) {
     tokens: { font: '"Segoe UI", sans-serif', radius: '7px' },
   })
   const [phrases, setPhrases] = useState(false)
+  const [check, setCheck] = useState(null)
+  async function checkPDF() {
+    try {
+      const sel = instance.current.get('selection')
+      if (!sel.canCopy()) throw Error('This PDF does not allow text copying.')
+      const range = sel.getRange() || recentSelection.current
+      recentSelection.current = null
+      const text = range ? await sel.readTextInRange(range) : ''
+      setCheck({ text })
+    } catch (e) {
+      toast(e.message || 'Unable to read the PDF selection.')
+    }
+  }
   async function* readPages(signal, progress) {
     const viewer = instance.current
     const selection = viewer.get('selection')
@@ -369,7 +384,7 @@ export default function PdfEditor({ file, toast }) {
   }
   const keyEvent = useEffectEvent((e) => {
     const key = e.key.toLowerCase()
-    if (tools || advanced || phrases) return
+    if (tools || advanced || phrases || check) return
     if (edit) {
       if (key === 'escape' && !doingEdit.current) {
         e.preventDefault()
@@ -409,7 +424,8 @@ export default function PdfEditor({ file, toast }) {
     const unsubs = []
     const root = container.current
     const press = (e) => {
-      if (e.target.closest?.('[aria-label="Replace text"]')) capture()
+      if (e.target.closest?.('[aria-label="Replace text"], [aria-label="AI check"]')) capture()
+      else recentSelection.current = null
     }
     window.addEventListener('pointerdown', press, true)
     unsubs.push(() => window.removeEventListener('pointerdown', press, true))
@@ -629,6 +645,7 @@ export default function PdfEditor({ file, toast }) {
           click={() => instance.current.get('shell').open('thumbnails')}
         />
         <Action label="AI phrases" icon={ScanText} disabled={!ready} click={() => setPhrases(true)} />
+        <Action label="AI check" icon={Activity} disabled={!ready} click={checkPDF} />
         <Action label="Add text" icon={Type} disabled={!ready} click={() => command('tool:free-text')} />
         <Action label="Replace text" icon={Replace} disabled={!ready} click={offerEdit} />
         <Action
@@ -681,6 +698,15 @@ export default function PdfEditor({ file, toast }) {
             Folio home
           </button>
         </div>
+      )}
+      {check && (
+        <PatternCheck
+          source="PDF text layer"
+          read={readPages}
+          selection={check.text}
+          close={() => setCheck(null)}
+          hint="This PDF has no readable text. Use Tools → Recognize text and open the searchable copy."
+        />
       )}
       {phrases && (
         <PhraseReport

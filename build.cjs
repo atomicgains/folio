@@ -89,6 +89,17 @@ fs.writeFileSync(
       target,
     }).code
 )
+// Keep the classifier in a separate worker. It is packaged for offline use
+// but never parsed at startup, and closing a report releases its model and text.
+esbuild.buildSync({
+  entryPoints: ['src/pattern/worker.mjs'],
+  bundle: true,
+  minify: true,
+  target,
+  platform: 'browser',
+  outfile: assets + 'pattern-worker.js',
+  loader: { '.json': 'text' },
+})
 const bundle = esbuild.buildSync({
   external: ['./viewer.js'],
   entryPoints: ['src/main.jsx'],
@@ -118,8 +129,11 @@ const cost = [...initial].reduce((total, id) => total + bundle.metafile.outputs[
 console.log('Home JS before opening a file:', cost, 'bytes')
 if (!qa && cost > 600000) throw Error('Home exceeds its startup budget. Inspect new imports.')
 let notices =
-  'Folio 3.4 · Third-party notices\n\nFolio combines the following components in a local build. JavaScript and styles are bundled and minified.\n'
+  'Folio 3.5 · Third-party notices\n\nFolio combines the following components in a local build. JavaScript and styles are bundled and minified.\n'
 notices += '\n' + fs.readFileSync('LICENSE', 'utf8') + '\n'
+notices +=
+  '\n\n======== Pattern Check 3.1 / unchanged learned parameters ========\n' +
+  fs.readFileSync('src/pattern/CREDITS.txt', 'utf8')
 const names = new Set(['dictionary-en-gb', 'dictionary-en'])
 names.add('tesseract.js-core')
 names.add('@tesseract.js-data/eng')
@@ -159,7 +173,7 @@ notices += '\n\n' + fs.readFileSync(assets + 'craft-notices.txt', 'utf8')
 fs.writeFileSync(assets + 'notices.txt', notices)
 // Do not silently redistribute extra files from a working directory.
 const approved = new Set(
-  'blank.docx brief.docx deck.css embedpdf-worker.js embedpdf.wasm encoder-worker.js gb.aff gb.dic harfbuzz.wasm index.html letter.docx logo.png main.css main.js meeting.docx notices.txt pitch.pptx resume.docx slides.pptx us.aff us.dic viewer.js word.css'.split(
+  'pattern-worker.js blank.docx brief.docx deck.css embedpdf-worker.js embedpdf.wasm encoder-worker.js gb.aff gb.dic harfbuzz.wasm index.html letter.docx logo.png main.css main.js meeting.docx notices.txt pitch.pptx resume.docx slides.pptx us.aff us.dic viewer.js word.css'.split(
     ' '
   )
 )
@@ -192,7 +206,7 @@ if (mac) {
     })
   fs.writeFileSync(
     dest + '/package.json',
-    JSON.stringify({ name: 'folio', productName: 'Folio', main: 'main.cjs', version: '3.4.0' })
+    JSON.stringify({ name: 'folio', productName: 'Folio', main: 'main.cjs', version: '3.5.0' })
   )
   fs.mkdirSync(dest + '/assets', { recursive: true })
   for (const f of fs.readdirSync(dest + '/assets'))

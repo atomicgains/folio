@@ -53,7 +53,7 @@ jobs:
           npm.cmd run build
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           New-Item -ItemType Directory -Force build/release | Out-Null
-          Copy-Item build/Folio.exe 'build/release/Folio 3.4.exe'
+          Copy-Item build/Folio.exe 'build/release/Folio 3.5.exe'
       - name: Build, verify and launch the native Mac bundle
         if: runner.os == 'macOS'
         run: |
@@ -103,13 +103,13 @@ jobs:
           python test/mobile.py
       - name: Archive the self-hosted mobile app
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        run: cd build/phone && zip -qr ../Folio-3.4-Mobile.zip ./*
+        run: cd build/phone && zip -qr ../Folio-3.5-Mobile.zip ./*
       - name: Keep the checked mobile ZIP
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Folio-mobile
-          path: build/Folio-3.4-Mobile.zip
+          path: build/Folio-3.5-Mobile.zip
           if-no-files-found: error
           retention-days: 7
       - name: Package only the production phone site

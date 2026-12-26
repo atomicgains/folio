@@ -1,12 +1,34 @@
 # Folio Docx, PDF & PPTX Reader and Editor
 
-Folio is a free, open-source DOCX editor, PDF editor and PPTX editor for Windows, Mac, iPhone and Android. Read and edit Word documents, sign PDFs and present PowerPoint slides offline. Files stay on your device. No account is required.
+Folio is a free, open-source DOCX editor, PDF editor and PPTX editor for Windows, Mac, iPhone and Android. Read and edit Word documents, sign PDFs and present PowerPoint slides offline. Check for AI writing patterns and repeated phrases on your device. No account is required.
 
 **[Open on your phone](https://atomicgains.github.io/folio-docx-pdf-pptx-reader-editor/) · [Download for Windows or Mac](https://github.com/atomicgains/folio-docx-pdf-pptx-reader-editor/releases) · [Read the guide](docs/Guide.md) · [Make Folio your default editor](docs/Guide.md#make-folio-the-default)**
 
 This is a public beta. Keep a copy of important files. Windows may show an unknown publisher warning. Mac builds have no Apple notarization.
 
-![Folio showing an editable presentation with a slide rail and speaker notes](docs/presentation.png)
+## DOCX reader and editor
+
+Write and format a Word document, add pictures and tables, find and replace text, then export a PDF. Check spelling as you type and see word counts for the whole document or a selection.
+
+![Folio editing A weekend on the coast, an illustrated Word article with live word count](docs/document.png)
+
+## PDF reader and editor
+
+Fill in a form, save a signature, replace short text, annotate and redact. Combine PDFs, split or extract pages and recognise text in scans. Open **Tools → Advanced PDF** for the embedded [PdfCraft](https://github.com/storytold/pdfcraft) workbench. [PDF tools and limits](docs/PDF-tools.md)
+
+![A Lake House invitation open in Folio with fillable name, email and guest fields](docs/pdf.png)
+
+## PPTX reader and editor
+
+Edit PowerPoint slides, pictures, shapes, tables and speaker notes. Insert charts, reorder slides, set transitions and present. Save a slide as a PNG or print the deck to PDF.
+
+![Chasing light, a five-slide photography presentation with an alpine cover and speaker notes in Folio](docs/presentation.png)
+
+## Check for AI writing patterns offline
+
+Highlight a passage and choose **AI check**, or open it with nothing selected to review the whole file. See how wording, style and rhythm contribute to the score. Compare a second draft without uploading either version. Pattern Check needs at least 80 counted English words. Its score cannot establish who wrote the text. [How to read a score](docs/Guide.md#ai-check)
+
+![Folio showing an offline Pattern Check report for a selection of 105 words](docs/ai-check.png)
 
 ## Review repeated AI phrases
 
@@ -20,6 +42,8 @@ In **On this device**, tap **…** beside a file to download the current version
 
 Open [Folio Mobile](https://atomicgains.github.io/folio-docx-pdf-pptx-reader-editor/) in Safari on iPhone or Chrome on Android. Use **Add to Home Screen** or **Install app**. Launch the installed app once while connected, then wait for **Offline ready**. Use **Save → Download a copy** to keep your changes in Files. [Phone instructions](docs/Guide.md#iphone-and-android)
 
+<p align="center"><img src="docs/home.png" width="30%" alt="Phone home screen"> <img src="docs/word-count.png" width="30%" alt="Document and selection counts"> <img src="docs/mobile-slides.png" width="30%" alt="Editing a presentation on a phone"></p>
+
 ## On your computer
 
 In **Settings → Windows integration**, check which app will open DOCX, PDF and PPTX files. A check mark means this copy of Folio is the default. Choose **Open Default Apps** to change it in Windows.
@@ -28,23 +52,19 @@ Open [Releases](https://github.com/atomicgains/folio-docx-pdf-pptx-reader-editor
 
 | Platform | File | Getting started |
 | --- | --- | --- |
-| Windows x64 | `Folio-3.4-Windows-x64.exe` | Keep the executable in a permanent folder. Open it and select **Make Folio the default** to register it. |
-| Mac with Apple silicon | `Folio-3.4-macOS-Apple-Silicon.zip` | Expand the ZIP in Finder and move Folio.app to Applications. |
-| Mac with Intel | `Folio-3.4-macOS-Intel.zip` | Expand the ZIP in Finder and move Folio.app to Applications. |
+| Windows x64 | `Folio-3.5-Windows-x64.exe` | Keep the executable in a permanent folder. Open it and select **Make Folio the default** to register it. |
+| Mac with Apple silicon | `Folio-3.5-macOS-Apple-Silicon.zip` | Expand the ZIP in Finder and move Folio.app to Applications. |
+| Mac with Intel | `Folio-3.5-macOS-Intel.zip` | Expand the ZIP in Finder and move Folio.app to Applications. |
 
 Windows uses .NET Framework 4.8 and the Microsoft Edge WebView2 Runtime. The Mac build includes Electron and targets macOS 13 or newer. Check **Apple menu → About This Mac** for the processor. The Mac builds use ad hoc signatures without a Developer ID or Apple notarization. The Windows executable has no publisher certificate. Read [the installation guide](docs/Guide.md) before using a downloaded build.
 
-## What you can do
-
-- **DOCX** — Write, format, insert pictures and tables, find and replace text and export to PDF. Folio underlines spelling mistakes in UK or US English as you type. Select **Word count** for document and selection statistics.
-- **PPTX** — Edit text, pictures, shapes, tables and notes. Insert charts, set transitions, organise slides, present, export one slide as PNG or print a deck to PDF.
-- **PDF** — Fill and sign forms, replace short text, annotate, redact, combine, split, extract pages, edit properties and recognise text in a page range or batch. **Tools → Advanced PDF** opens the embedded [PdfCraft](https://github.com/storytold/pdfcraft) workbench with your current document. See [PDF tools and limits](docs/PDF-tools.md).
+## Local files and signatures
 
 Folio keeps desktop versions and recovery files locally. Desktop signature libraries use the operating system's encryption service. On a phone, the browser stores working copies and saved marks. Exported documents may contain readable signatures.
 
-![Automatic spelling suggestions and live word count on Windows](docs/spelling.png)
+## Spelling and word count
 
-<p align="center"><img src="docs/home.png" width="30%" alt="Phone home screen"> <img src="docs/word-count.png" width="30%" alt="Document and selection counts"> <img src="docs/mobile-slides.png" width="30%" alt="Editing a presentation on a phone"></p>
+![Automatic spelling suggestions and live word count on Windows](docs/spelling.png)
 
 ## Compatibility
 
@@ -103,4 +123,4 @@ Start with the [code map](docs/Architecture.md) and [contributing guide](CONTRIB
 
 You can use Folio commercially, fork it, modify it, sell copies and include its code in open-source or closed-source products. The [ISC licence](LICENSE) lets you do this without paying us or asking for permission. Keep the copyright and permission notices in every copy.
 
-The ISC licence covers Folio's own code. Third-party editors, runtimes, fonts, dictionaries and other components retain their own terms. Keep the applicable [third-party notices](NOTICE.md) with your distribution.
+The ISC licence covers Folio's own code. The [Pattern Check model weights](src/pattern/CREDITS.txt) carry CC BY-SA 4.0 terms. Third-party editors, runtimes, fonts, dictionaries and other components retain their own terms. Keep the applicable [third-party notices](NOTICE.md) with your distribution.

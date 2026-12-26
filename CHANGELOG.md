@@ -1,5 +1,11 @@
 # Changes
 
+## 3.5.0 beta 1
+
+- Added **AI check** for English prose in DOCX, PDF and PPTX. Check highlighted text or the entire file offline with Pattern Check 3.1.
+- Inspect passage scores, word pairs, structure and editing suggestions. Compare drafts and copy a report that excludes document text.
+- Replaced the README examples with a Word travel article, an interactive PDF invitation and a five-slide photography presentation, in that order.
+
 ## 3.4.0 beta 1
 
 - Added a local AI phrases report for DOCX, presentation slides and speaker notes, and selectable PDF text. Group 627 distinct phrases by length, filter and sort counts, inspect excerpts and copy a table.
