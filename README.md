@@ -1,6 +1,6 @@
 # Folio Docx, PDF & PPTX Reader and Editor
 
-Folio is a free, open-source DOCX editor, PDF editor and PPTX editor for Windows, Mac, iPhone and Android. Read and edit Word documents, sign PDFs and present PowerPoint slides offline. Check for AI writing patterns and repeated phrases on your device. No account is required.
+Folio is a free, open-source DOCX editor, PDF editor and PPTX editor for Windows, Mac, iPhone and Android. Read and edit Word documents, sign PDFs and present PowerPoint slides offline. Use the AI Writing Checker and count repeated phrases on your device. No account is required.
 
 **[Open on your phone](https://atomicgains.github.io/folio-docx-pdf-pptx-reader-editor/) · [Download for Windows or Mac](https://github.com/atomicgains/folio-docx-pdf-pptx-reader-editor/releases) · [Read the guide](docs/Guide.md) · [Make Folio your default editor](docs/Guide.md#make-folio-the-default)**
 
@@ -24,11 +24,13 @@ Edit PowerPoint slides, pictures, shapes, tables and speaker notes. Insert chart
 
 ![Chasing light, a five-slide photography presentation with an alpine cover and speaker notes in Folio](docs/presentation.png)
 
-## Check for AI writing patterns offline
+## AI Writing Checker
 
-Highlight a passage and choose **AI check**, or open it with nothing selected to review the whole file. See how wording, style and rhythm contribute to the score. Compare a second draft without uploading either version. Pattern Check needs at least 80 counted English words. Its score cannot establish who wrote the text. [How to read a score](docs/Guide.md#ai-check)
+Choose **AI Writing Checker** on the home screen to paste text or open a `.txt` or `.md` file. In a DOCX, PDF or PPTX file, highlight a passage first or check the entire document. The checker runs offline.
 
-![Folio showing an offline Pattern Check report for a selection of 105 words](docs/ai-check.png)
+Pattern Check 3.3 shows how wording, style and rhythm contribute to the score. Review individual examples, preview a wording change and compare drafts without changing your file. The model needs at least 80 counted English words. Scores measure resemblance and cannot establish authorship. [Using the checker](docs/Guide.md#ai-writing-checker)
+
+![Folio’s AI Writing Checker showing a travel article alongside its wording, style and rhythm scores](docs/ai-check.png)
 
 ## Review repeated AI phrases
 
@@ -52,9 +54,9 @@ Open [Releases](https://github.com/atomicgains/folio-docx-pdf-pptx-reader-editor
 
 | Platform | File | Getting started |
 | --- | --- | --- |
-| Windows x64 | `Folio-3.5-Windows-x64.exe` | Keep the executable in a permanent folder. Open it and select **Make Folio the default** to register it. |
-| Mac with Apple silicon | `Folio-3.5-macOS-Apple-Silicon.zip` | Expand the ZIP in Finder and move Folio.app to Applications. |
-| Mac with Intel | `Folio-3.5-macOS-Intel.zip` | Expand the ZIP in Finder and move Folio.app to Applications. |
+| Windows x64 | `Folio-3.6-Windows-x64.exe` | Keep the executable in a permanent folder. Open it and select **Make Folio the default** to register it. |
+| Mac with Apple silicon | `Folio-3.6-macOS-Apple-Silicon.zip` | Expand the ZIP in Finder and move Folio.app to Applications. |
+| Mac with Intel | `Folio-3.6-macOS-Intel.zip` | Expand the ZIP in Finder and move Folio.app to Applications. |
 
 Windows uses .NET Framework 4.8 and the Microsoft Edge WebView2 Runtime. The Mac build includes Electron and targets macOS 13 or newer. Check **Apple menu → About This Mac** for the processor. The Mac builds use ad hoc signatures without a Developer ID or Apple notarization. The Windows executable has no publisher certificate. Read [the installation guide](docs/Guide.md) before using a downloaded build.
 

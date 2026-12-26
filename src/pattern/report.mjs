@@ -1,3 +1,4 @@
+import wordingOptions from './wording.mjs'
 import makeChecker from './engine.mjs'
 import structureScan from './rhetoric.mjs'
 import findCues from './ending.mjs'
@@ -7,14 +8,16 @@ export const tooLong =
   'Pattern Check accepts up to 160,000 characters. Select a shorter passage or paste a section.'
 export function createReport(model) {
   const checker = makeChecker(model)
-  return (text) => {
+  return (text, preview = false) => {
     if (text.length > limit) throw Error(tooLong)
+    if (preview) return checker.check(text, false)
     const result = checker.check(text)
     // Run the independent copy-editing rules even on short passages.
     // Keep their findings out of the model's inputs and its numerical score.
     const notes = findCues(text)
     const structure = structureScan(text)
-    return { ...result, structure, notes: notes.slice(0, 40), noteCount: notes.length }
+    const suggestions = wordingOptions(text, result, notes, structure)
+    return { ...result, structure, notes, suggestions }
   }
 }
 
@@ -26,12 +29,15 @@ export async function collect(blocks, signal) {
   let size = 0
   for await (const block of blocks) {
     signal.throwIfAborted()
-    if (!block.text?.trim()) continue
+    // Match textarea line endings. A Word image occupies one position, so
+    // use one space to hide its object marker without shifting later offsets.
+    const content = block.text?.replace(/\r\n?/g, '\n').replace(/\uFFFC/g, ' ')
+    if (!content?.trim()) continue
     if (size) size++
-    if (size + block.text.length > limit) throw Error(tooLong)
-    ranges.push({ ...block, start: size, end: size + block.text.length })
-    pieces.push(block.text)
-    size += block.text.length
+    if (size + content.length > limit) throw Error(tooLong)
+    ranges.push({ ...block, text: content, start: size, end: size + content.length })
+    pieces.push(content)
+    size += content.length
     if (ranges.length % 400 === 0) await new Promise((resolve) => setTimeout(resolve, 0))
   }
   return { text: pieces.join('\n'), ranges }
@@ -51,7 +57,7 @@ export function locate(ranges, start, end) {
 export function summary(r) {
   if (r.score == null) return ''
   return [
-    'Pattern Check 3.1 · ' + r.n + ' counted words',
+    'Pattern Check 3.3 · ' + r.n + ' counted words',
     r.band + ' · ' + r.score + ' on a 1–99 scale',
     'Wording ' + r.lex + ' · Style ' + r.style + ' · Rhythm ' + r.rhythm,
     ...r.sections.map(

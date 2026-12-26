@@ -1,32 +1,3 @@
-.phraseReport.patternCheck {
-  width: min(750px, calc(100vw - 20px));
-  overflow: hidden;
-}
-.patternCheck > header,
-.patternCheck > .phraseControls {
-  flex-shrink: 0;
-}
-.patternCheck .phraseControls {
-  padding-bottom: 15px;
-  border-bottom: 1px solid var(--line);
-}
-.patternCheck .phraseControls button:hover,
-.patternCheck .pcPassage button:hover {
-  color: var(--accent);
-  background: var(--wash);
-}
-.patternCheck select {
-  color: var(--fg);
-  font: inherit;
-  max-width: 100%;
-}
-.pcBody {
-  padding: 19px 24px 20px;
-  overflow: auto;
-  overscroll-behavior: contain;
-  overflow-wrap: anywhere;
-  min-height: 0;
-}
 .pcBody p {
   margin: 7px 0;
   color: var(--muted);
@@ -145,12 +116,14 @@
   max-height: 180px;
   overflow: auto;
 }
-.pcPassage button {
+.patternCheck .pcPassage button {
+  margin-right: 12px;
   color: var(--accent);
   font-weight: 600;
 }
-.pcNote {
-  margin-bottom: 14px;
+.pcChange strong {
+  display: block;
+  margin-bottom: 3px;
 }
 .pcTerms {
   display: flex;
@@ -165,78 +138,291 @@
   padding: 4px 8px;
   background: var(--wash);
 }
-.pcDraft {
-  margin-bottom: 14px;
+.home .rail .pdfShortcut:has(+ .writingShortcut) {
+  margin-bottom: 7px;
 }
+.rail .writingShortcut {
+  gap: 9px;
+  padding-inline: 10px;
+}
+.phoneHome .phoneChecker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #cdddf7;
+  color: #144cba;
+  background: white;
+  border-radius: 14px;
+  padding: 14px 15px;
+  font-size: 16px;
+  font-weight: 600;
+  width: 100%;
+  margin-top: 12px;
+}
+.phoneChecker svg:last-child {
+  margin-left: auto;
+}
+.phraseReport.patternCheck {
+  width: min(1110px, calc(100vw - 28px));
+  height: min(744px, 91dvh);
+  max-height: calc(var(--screen, 100dvh) - 24px);
+  overflow: hidden;
+  user-select: text;
+}
+.patternCheck > header {
+  flex: none;
+}
+.patternCheck .phraseIntro {
+  margin-block: 10px 16px;
+}
+.pcWorkspace {
+  display: grid;
+  grid-template-columns: 1fr 1.07fr;
+  border-top: 1px solid var(--line);
+  min-height: 0;
+  flex: 1;
+}
+.pcInput,
+.pcBody {
+  padding: 20px 22px;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.pcInput {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  background: var(--shade);
+  border-right: 1px solid var(--line);
+}
+.pcInput > * {
+  flex-shrink: 0;
+}
+.pcInput strong {
+  font-weight: 650;
+}
+.pcInput textarea,
 .pcBody textarea {
   background: var(--surface);
   color: var(--fg);
   font: inherit;
   display: block;
   width: 100%;
-  height: 105px;
+  height: 95px;
   resize: vertical;
   border-radius: 9px;
   padding: 12px;
   border: 1px solid var(--line);
+  user-select: text;
 }
-.pcBody .pcDraft button {
-  margin-top: 9px;
-  padding: 9px 16px;
-  border-radius: 7px;
-  background: var(--brand);
-  color: white;
+.pcInput .pcArticle {
+  flex: 1 1 230px;
+  min-height: 136px;
+  padding: 16px;
+  font-size: 15px;
+  line-height: 1.62;
+  resize: none;
+}
+.pcArticle::selection {
+  color: #0c2d65;
+  background: #cadfff;
+}
+.pcActions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.pcSource {
+  justify-content: space-between;
+}
+.patternCheck .pcActions button,
+.pcActions select,
+.pcBody .pcMore {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 7px 10px;
+  border-radius: 8px;
+  color: var(--accent);
+  font-size: 13px;
   font-weight: 600;
+  min-height: 36px;
+  max-width: 100%;
 }
-.pcBody .pcDraft button:disabled {
-  opacity: 0.6;
+.pcActions select {
+  font: inherit;
+  color: var(--fg);
+  padding-right: 6px;
 }
-.pcBody .pcLimit {
+.patternCheck .pcActions button:not(:disabled):hover,
+.pcOption:hover,
+.pcBody .pcMore:hover {
+  background: var(--wash);
+  border-color: var(--accent);
+}
+.patternCheck .pcActions .pcPrimary,
+.patternCheck .pcActions .pcPrimary:not(:disabled):hover {
+  background: #205bd6;
+  color: white;
+  border-color: #205bd6;
+}
+.patternCheck .pcActions .pcPrimary:not(:disabled):hover {
+  background: #1545a8;
+}
+.pcReportActions {
+  margin-bottom: 13px;
+}
+.pcBody .pcOption {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  text-align: left;
+  gap: 5px;
+  width: 100%;
+  padding: 10px 12px;
+  margin-block: 7px;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.pcOption strong,
+.pcWelcome dt,
+.pcEdit strong {
+  color: var(--accent);
+}
+.pcOption span {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.pcBody .pcOption:hover {
+  background: var(--wash);
+}
+.pcBody .pcMore {
+  margin-block: 6px 12px;
+}
+.pcWelcome h3 {
+  margin: 4px 0 20px;
+  font-size: 20px;
+}
+.pcWelcome dl {
+  margin: 0;
+}
+.pcWelcome dt {
+  font-size: 16px;
+  font-weight: 650;
   margin-top: 17px;
 }
-@media (max-width: 650px) {
+.pcWelcome dd {
+  color: var(--muted);
+  margin: 5px 0 0;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.pcEdit {
+  background: var(--surface);
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.pcEdit p,
+.pcChange,
+.pcStatus {
+  margin: 6px 0 11px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.pcEdit textarea {
+  height: 90px;
+}
+.pcBody .pcLimit {
+  margin-top: 19px;
+}
+.pcBody details > summary {
+  line-height: 1.5;
+}
+.pcBody mark {
+  color: #362703;
+  background: #ffe598;
+}
+@media (max-width: 850px), (max-height: 530px) {
+  .phraseReport.patternCheck[open] {
+    display: flex;
+    max-height: calc(var(--screen, 100dvh) - 16px);
+    width: min(680px, calc(100vw - 16px));
+    height: auto;
+    overflow: auto;
+  }
+  .pcWorkspace {
+    display: block;
+    flex: none;
+  }
+  .pcInput,
   .pcBody {
-    padding: 13px;
+    overflow: visible;
+    padding: 14px;
+  }
+  .pcInput {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    gap: 10px;
+  }
+  .pcInput .pcArticle {
+    flex: none;
+    height: clamp(120px, 21dvh, 210px);
+    min-height: 105px;
+    resize: vertical;
+    font-size: 16px;
+  }
+  .patternCheck .phraseIntro {
+    margin-block: 8px 12px;
+  }
+  .pcInput textarea {
+    font-size: 16px;
+  }
+  .pcActions select {
+    min-width: 0;
+    flex: 1;
+  }
+  .patternCheck .pcActions button,
+  .pcActions select {
+    padding-inline: 8px;
+    min-height: 38px;
+  }
+  .pcMetrics > div {
+    flex-direction: column;
+    padding: 7px;
+    gap: 2px;
+  }
+  .pcMetrics span,
+  .pcKey {
+    font-size: 11px;
+  }
+  .pcResult {
+    gap: 10px;
+  }
+  .pcResult h3 {
+    font-size: 18px;
+  }
+  .pcResult > strong {
+    font-size: 42px;
   }
   .pcSummary,
   .pcAdvice,
   .pcCompare {
     padding: 13px;
   }
-  .pcMetrics > div {
-    padding: 6px 0;
-    flex-direction: column;
-  }
-  .pcKey,
-  .pcMetrics span {
-    font-size: 11px;
-  }
-  .pcResult {
-    gap: 12px;
-  }
-  .pcResult h3 {
-    font-size: 18px;
-  }
-  .pcResult > strong {
-    font-size: 43px;
-  }
-  .patternCheck .phraseControls {
-    gap: 6px;
-    padding-bottom: 10px;
-  }
-  .patternCheck .phraseControls button {
-    padding: 0 8px;
-    font-size: 12px;
-  }
-  .patternCheck select {
-    width: 100%;
-  }
 }
-@media (max-height: 530px) {
-  .phraseReport.patternCheck {
-    overflow: auto;
+@media (max-width: 380px) {
+  .pcActions select {
+    flex-basis: 100%;
   }
-  .pcBody {
-    overflow: visible;
+  .pcReportActions button {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+  .patternCheck h2 {
+    font-size: 18px;
   }
 }
