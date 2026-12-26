@@ -21,8 +21,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly:AssemblyProduct("Folio")]
 [assembly:AssemblyDescription("Folio • Offline DOCX, PPTX and PDF editor")]
 [assembly:AssemblyCompany("Folio Desktop")]
-[assembly:AssemblyVersion("3.3.0.0")]
-[assembly:AssemblyFileVersion("3.3.0.0")]
+[assembly:AssemblyVersion("3.4.0.0")]
+[assembly:AssemblyFileVersion("3.4.0.0")]
 
 namespace Folio
 {

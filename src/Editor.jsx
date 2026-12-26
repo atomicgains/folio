@@ -7,6 +7,7 @@ import {
   FolderOpen,
   Focus,
   SpellCheck,
+  ScanText,
   Keyboard,
   Moon,
   Sun,
@@ -27,6 +28,8 @@ import {
 } from 'lucide-react'
 import { send, listen, toBase64, preparePrint, textOf, words } from './bridge'
 import Find from './Find'
+import PhraseReport from './PhraseReport'
+import { acceptedTextRanges } from '@docx-editor.dev/core'
 import { localFaces } from './wordFonts'
 import Spelling, { useProofing } from './Spelling'
 import { Shortcuts } from './Home'
@@ -115,7 +118,18 @@ function WordCount({ ed, close }) {
     </dialog>
   )
 }
-function Footer({ ed, rev, status, toggleHelp, toggleMode, focus, path, toggleSpell, showCount }) {
+function Footer({
+  ed,
+  rev,
+  status,
+  toggleHelp,
+  toggleMode,
+  focus,
+  path,
+  toggleSpell,
+  showCount,
+  showPhrases,
+}) {
   const issues = useProofing(ed, rev)
   const [count, setCount] = useState(0),
     [view, setView] = useState({ page: 1, total: 1, zoom: 100, selected: 0 })
@@ -206,6 +220,15 @@ function Footer({ ed, rev, status, toggleHelp, toggleMode, focus, path, toggleSp
         Spelling
         {issues === -1 ? ' unavailable' : issues === null ? '' : issues > 0 ? ' · ' + issues : ' ✓'}
       </button>
+      <button
+        className="phraseStat"
+        title="Analyze common AI phrases"
+        disabled={!ed}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={showPhrases}
+      >
+        <ScanText size={16} /> AI phrases
+      </button>
       <span className="fileState" title={path || 'Choose Save to create a DOCX file'}>
         {status === 'Saved' || status === 'Recovery copy saved' ? <Check size={14} /> : null}
         {status}
@@ -237,6 +260,34 @@ function Footer({ ed, rev, status, toggleHelp, toggleMode, focus, path, toggleSp
 // The editor owns document content. React stores the small UI state only.
 // Capture the revision *before* serialisation so a later change stays dirty.
 export default function Editor({ file, toast }) {
+  const [phraseScope, setPhraseScope] = useState(null)
+  function showPhrases() {
+    if (!ed) return
+    const selected =
+      ed.getSelectionRange() && !ed.snapshot().selectionCollapsed
+        ? ed.query({ type: 'selectedText' })
+        : ''
+    setFind(null)
+    setSpell(false)
+    setPhraseScope({ selected })
+  }
+  function* readDocument() {
+    // Field results and accepted text match Word count and spelling. A
+    // discontinuous run can still be read even when it cannot be selected.
+    let n = 0
+    for (const p of ed.getParagraphs({ fields: 'result' })) {
+      yield {
+        text: p.acceptedText,
+        location: 'Paragraph ' + ++n,
+        select(from, to) {
+          const ranges = acceptedTextRanges(p, from, to)
+          if (!ranges.length || !ed.selectMatch(ranges[0]).ok) {
+            toast('This passage cannot be selected. Use Find to locate the text.')
+          } else ed.focus()
+        },
+      }
+    }
+  }
   const [countOpen, setCountOpen] = useState(false)
   const showCount = () => setCountOpen(true)
   const [info, setInfo] = useState({ path: file.path, name: file.name }),
@@ -414,7 +465,7 @@ export default function Editor({ file, toast }) {
     if (__MOBILE__ && ed) send('engineReady')
   }, [ed])
   const keyHandler = useEffectEvent((e) => {
-    if (countOpen) return
+    if (countOpen || phraseScope) return
     const k = e.key.toLowerCase()
     const actions = {
       f: () => showFind(false),
@@ -495,6 +546,7 @@ export default function Editor({ file, toast }) {
         Check spelling
       </M.Row>
       <M.Row onSelect={showCount}>Word count</M.Row>
+      <M.Row onSelect={showPhrases}>AI phrases</M.Row>
       <M.Separator />
       <M.Row shortcut="F9" onSelect={toggleMode}>
         Focus mode
@@ -569,6 +621,7 @@ export default function Editor({ file, toast }) {
         {spell && <Spelling ed={ed} rev={rev} close={() => setSpell(false)} toast={toast} />}
       </div>
       <Footer
+        showPhrases={showPhrases}
         showCount={showCount}
         toggleSpell={toggleSpell}
         ed={ed}
@@ -579,6 +632,14 @@ export default function Editor({ file, toast }) {
         toggleMode={toggleMode}
         focus={focus}
       />
+      {phraseScope && ed && (
+        <PhraseReport
+          source="Document"
+          selection={phraseScope.selected}
+          read={readDocument}
+          close={() => setPhraseScope(null)}
+        />
+      )}
       {countOpen && ed && <WordCount ed={ed} close={() => setCountOpen(false)} />}
       {help && (
         <div

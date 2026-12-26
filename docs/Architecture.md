@@ -9,6 +9,14 @@
 5. The document engine owns the content, selection and undo history. React owns the toolbar, dialogs and small status fields. Each content change increments a revision number. Selection and zoom changes should leave the document clean.
 6. Saving captures the revision and serializes the document. The host chooses the destination, checks the previous content, makes a version copy when replacing different content and stages a write beside the destination. A save acknowledgement clears the dirty flag only when its revision is still current. A queued close waits for that acknowledgement.
 
+## Phrase report
+
+Each editor supplies passages to `src/PhraseReport.jsx` on demand. DOCX maps accepted offsets back through `acceptedTextRanges`. PPTX reads the current package in presentation order. PDF reads pages one at a time through the selection API after checking copy permission. No document is sent to a service.
+
+`src/phrases.json` is the shared English list. `src/phrases.mjs` builds a prefix tree once and advances matching prefixes as it scans each passage. A path may end at one dictionary entry and continue to another. The scan yields periodically to keep the UI responsive and stops when the dialog closes. Only the first 12 contexts per phrase are retained. Totals are independent of this limit. Keep dictionary entries as plain phrases and update the inventory test when changing the list.
+
+Run `npm test` for normalization and coverage. `test/phrase_ui.py` exercises the report in the offline mobile suite with generated files. The desktop QA build checks that inspecting the report preserves the undo history.
+
 ## Browser host and proofing
 
 Each editor opening has a fresh session ID. The browser rejects late drafts from an earlier session, even when a user returns to the same file. The shared scheduler in `src/bridge.js` requests recovery on a 15-second timer and on visibility loss. It prevents overlapping draft exports.

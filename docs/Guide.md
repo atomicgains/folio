@@ -1,8 +1,8 @@
-# Folio 3.3 user guide
+# Folio 3.4 user guide
 
 ## Get started
 
-**Windows.** Run the Folio executable from a permanent folder. The GitHub download is named `Folio-3.3-Windows-x64.exe`. Windows x64 needs the Edge WebView2 Runtime and .NET Framework 4.8. A local build may show an unknown-publisher warning. Check its origin and checksum first. If Folio is already installed, launch it from Start. Close earlier versions after saving your work.
+**Windows.** Run the Folio executable from a permanent folder. The GitHub download is named `Folio-3.4-Windows-x64.exe`. Windows x64 needs the Edge WebView2 Runtime and .NET Framework 4.8. A local build may show an unknown-publisher warning. Check its origin and checksum first. If Folio is already installed, launch it from Start. Close earlier versions after saving your work.
 
 **Mac.** In the Apple menu choose About This Mac. Choose the Apple silicon ZIP for an Apple chip such as M1 or later, or the Intel ZIP for an Intel processor. Transfer the ZIP intact to the Mac. Double-click the ZIP in Finder and drag Folio.app to Applications. Open it from Applications. macOS 13 or newer is required.
 
@@ -81,6 +81,23 @@ Choose a template or create a blank document. Use Insert for pictures, tables an
 **Word count** stays in the bottom bar. Tap the number of words or choose **Tools → Word count**. Select text first to compare its statistics with the whole document. Folio counts letters and numbers joined by internal apostrophes or hyphens as one word. Counts can differ from Word, especially for languages without spaces.
 
 **Spelling** automatically underlines likely errors after you pause typing. Click the indicator or press F7 to review suggestions, add words to your local dictionary, change between UK and US English, or turn automatic checking off. The count covers all detected matches. The first 1,500 marks are drawn for responsiveness. This check covers Word documents. Phone text-entry fields can also use the device keyboard’s spelling features.
+
+## AI phrases
+
+In a Word document, click **AI phrases** beside **Spelling** at the bottom of the window, or choose **Tools → AI phrases**. In the slide editor and the regular PDF viewer, use **AI phrases** in the top toolbar. On a small screen, swipe the toolbar sideways if needed.
+
+Folio checks the current text against 627 English phrases on your device. It shows how often each appears, grouped into **1 word**, **2 words**, **3 words** and **4 words**. Five longer entries have their own section when found. On phones, tap a length to switch columns. Each column starts with the most frequent phrase. You can sort alphabetically or filter the results.
+
+Choose a phrase to see it in context. The arrows step through up to 12 examples per phrase. The counts include every match. In Word, **Go to text** selects the passage for editing. If you selected text before opening the report, switch **Document** to **Selection** to check just that excerpt. Reopen the report after an edit to count again.
+
+**Copy report** copies the filtered results as a table you can paste into a spreadsheet. It includes word length, phrase and number of uses. Document excerpts stay out of the table.
+
+- Capitalization, extra spaces and curly apostrophes do not change a match. A hyphenated word counts as one word. Punctuation separates phrases.
+- A single sentence can match more than one entry. For example, “take a deep dive” counts toward both “take a deep dive” and “deep dive”. Repeated dictionary entries only count once.
+- Word uses the editor’s accepted paragraph text. PowerPoint includes slide text, tables, hidden slides and speaker notes. Images and text in separate chart data are outside the analysis.
+- PDFs use the selectable text layer where copying is allowed. Reading order and line breaks can affect the results. For scans, use **Tools → Recognize text** and reopen the searchable PDF. Check any OCR errors before relying on the counts.
+
+Writers commonly use these phrases. A match cannot establish whether a person or an AI wrote something. The report makes no changes to the file.
 
 ## Local storage and recovery
 

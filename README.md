@@ -8,6 +8,12 @@ This is a public beta. Keep a copy of important files. Windows may show an unkno
 
 ![Folio showing an editable presentation with a slide rail and speaker notes](docs/presentation.png)
 
+## Review repeated AI phrases
+
+Choose **AI phrases** next to Spelling in Word or in the PDF and presentation toolbars. Compare counts for one- to four-word phrases, inspect examples and copy a table. The check runs offline. The results are writing prompts and cannot determine authorship. [How the report works](docs/Guide.md#ai-phrases)
+
+![A sample AI phrases report with four columns and a highlighted example](docs/phrases.png)
+
 ## On your phone
 
 In **On this device**, tap **…** beside a file to download the current version or open the previous save as a new copy. When two tabs edit the same file, Folio keeps both versions. In Advanced PDF, use **File → Save → Keep on device** for a separate PDF in your list.
@@ -22,9 +28,9 @@ Open [Releases](https://github.com/atomicgains/folio-docx-pdf-pptx-reader-editor
 
 | Platform | File | Getting started |
 | --- | --- | --- |
-| Windows x64 | `Folio-3.3-Windows-x64.exe` | Keep the executable in a permanent folder. Open it and select **Make Folio the default** to register it. |
-| Mac with Apple silicon | `Folio-3.3-macOS-Apple-Silicon.zip` | Expand the ZIP in Finder and move Folio.app to Applications. |
-| Mac with Intel | `Folio-3.3-macOS-Intel.zip` | Expand the ZIP in Finder and move Folio.app to Applications. |
+| Windows x64 | `Folio-3.4-Windows-x64.exe` | Keep the executable in a permanent folder. Open it and select **Make Folio the default** to register it. |
+| Mac with Apple silicon | `Folio-3.4-macOS-Apple-Silicon.zip` | Expand the ZIP in Finder and move Folio.app to Applications. |
+| Mac with Intel | `Folio-3.4-macOS-Intel.zip` | Expand the ZIP in Finder and move Folio.app to Applications. |
 
 Windows uses .NET Framework 4.8 and the Microsoft Edge WebView2 Runtime. The Mac build includes Electron and targets macOS 13 or newer. Check **Apple menu → About This Mac** for the processor. The Mac builds use ad hoc signatures without a Developer ID or Apple notarization. The Windows executable has no publisher certificate. Read [the installation guide](docs/Guide.md) before using a downloaded build.
 
