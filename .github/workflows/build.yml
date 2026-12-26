@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         # Package and launch each Mac download on its native CPU.
-        os: [windows-latest, macos-15-intel, macos-15]
+        os: [windows-latest, macos-15-intel, macos-26]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:

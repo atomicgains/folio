@@ -32,9 +32,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir release
-          gh run download "$RUN" -n Folio-windows-latest -n Folio-macos-15-intel -n Folio-macos-15 -n Folio-mobile --dir packages
+          gh run download "$RUN" -n Folio-windows-latest -n Folio-macos-15-intel -n Folio-macos-26 -n Folio-mobile --dir packages
           cp "packages/Folio-windows-latest/Folio 3.4.exe" release/Folio-3.4-Windows-x64.exe
-          cp "packages/Folio-macos-15/Folio 3.4 - Mac Apple silicon.zip" release/Folio-3.4-macOS-Apple-Silicon.zip
+          cp "packages/Folio-macos-26/Folio 3.4 - Mac Apple silicon.zip" release/Folio-3.4-macOS-Apple-Silicon.zip
           cp "packages/Folio-macos-15-intel/Folio 3.4 - Mac Intel.zip" release/Folio-3.4-macOS-Intel.zip
           cp "packages/Folio-mobile/Folio-3.4-Mobile.zip" release/
           cd release
