@@ -118,6 +118,40 @@ async function run(m) {
     if (!match) throw Error('Test text missing')
     log('replace', ed.exec({ type: 'replaceMatch', match, text: 'Wellington' }))
   } else {
+    // The report reads the live draft and must leave no changes of its own.
+    const sample =
+      'A journey. Journey. Take a deep dive. The power of a deep dive. In the world of maps.'
+    if (!ed.exec({ type: 'insertText', text: sample }).ok) throw Error('Test text was refused')
+    await wait(160)
+    document.querySelector('.phraseStat').click()
+    for (let n = 0; n < 60 && !document.querySelector('.phraseTotals'); n++) await wait(65)
+    const rows = [...document.querySelectorAll('.phraseRow')]
+    const count = (phrase) =>
+      Number(
+        rows.find((row) => row.querySelector('span').textContent === phrase)?.querySelector('strong')
+          .textContent
+      )
+    if (
+      count('journey') !== 2 ||
+      count('deep dive') !== 2 ||
+      count('the power of') !== 1 ||
+      count('take a deep dive') !== 1
+    )
+      throw Error('Desktop phrase totals changed')
+    if (
+      new Set(
+        [...document.querySelectorAll('.phraseColumn h3')].map((h) => h.getBoundingClientRect().left)
+      ).size !== 4
+    )
+      throw Error('Expected four columns')
+    rows.find((row) => row.querySelector('span').textContent === 'deep dive').click()
+    await wait(150)
+    await shot('phrases')
+    document.querySelector('[aria-label="Close AI phrases"]').click()
+    await wait(100)
+    if (textOf(ed).trim() !== sample || !ed.exec({ type: 'undo' }).ok || textOf(ed) !== start)
+      throw Error('Phrase review affected the document or undo history')
+    log('PHRASES OK')
     log('insert', ed.exec({ type: 'insertText', text: 'A brand new documment.' }))
   }
   await wait(450)

@@ -9,6 +9,7 @@ from zipfile import ZipFile
 
 from playwright.sync_api import sync_playwright
 from pypdf import PdfReader
+from phrase_ui import exercise as check_phrases
 
 
 class Server(SimpleHTTPRequestHandler):
@@ -298,6 +299,9 @@ def run(engine, url):
         capture.value.save_as(stored)
         assert stored.read_bytes() == advanced.read_bytes()
         print(engine.name, "PASS separate on-device advanced PDF is byte-identical", flush=True)
+
+        for ext in ('docx','pdf','pptx'):
+            check_phrases(page, path, ext)
 
         picker.set_input_files({"name": "bad.docx", "mimeType": "application/octet-stream", "buffer": b"bad file data"})
         page.locator(".toast").wait_for()

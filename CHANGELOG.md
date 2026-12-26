@@ -1,5 +1,11 @@
 # Changes
 
+## 3.4.0 beta 1
+
+- Added a local AI phrases report for DOCX, presentation slides and speaker notes, and selectable PDF text. Group 627 distinct phrases by length, filter and sort counts, inspect excerpts and copy a table.
+- Check a selection or jump to a passage in Word. On narrow screens use length tabs.
+- Restored fresh native builds of both Mac packages for the new version.
+
 ## 3.3.0 beta 1
 
 - Build and launch the Apple silicon and Intel downloads on their respective Mac processors before publication.

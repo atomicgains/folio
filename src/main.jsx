@@ -6,6 +6,7 @@ import Home from './Home'
 const PdfEditor = React.lazy(() => import('./PdfEditor'))
 import './pdf.css'
 import './slides.css'
+import './phrases.css'
 // Keep large layout engines out of the start screen. esbuild emits shared chunks for React.
 function lazyEngine(css, load) {
   return React.lazy(async () => {

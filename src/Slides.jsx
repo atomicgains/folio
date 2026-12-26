@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { PptxEditor, useEditorCommand, useSlideshow } from '@pptx-editor.dev/react'
-import { onEditorEvent, exportSlidePng } from '@pptx-editor.dev/core/editor'
+import PhraseReport from './PhraseReport'
+import { shapeTreeOf, is, elements, textOf as elementText } from '@pptx-editor.dev/core/store'
+import { onEditorEvent, exportSlidePng, notesText } from '@pptx-editor.dev/core/editor'
 import { setHarfBuzzWasmUrl } from '@pptx-editor.dev/core/layout'
 import {
   Presentation,
@@ -15,6 +17,7 @@ import {
   Plus,
   Copy,
   Search,
+  ScanText,
   CircleHelp,
   X,
   Play,
@@ -235,6 +238,39 @@ function SlideTools({ editor, close, toast }) {
   )
 }
 
+// Read the editor's current immutable package. A slide can be off-screen,
+// hidden, or newly reordered. Never count theme placeholders or rail thumbnails.
+function* slidePassages(editor) {
+  const session = editor.session
+  if (!session || editor.snapshot().pendingSlides || session.damage)
+    throw Error('Wait for all slides to open, then try again.')
+  const pkg = session.store.package
+  for (const [i, slide] of session.info.slides.entries()) {
+    const location = 'Slide ' + (i + 1)
+    const tree = shapeTreeOf(pkg, slide.partName)
+    if (!tree) throw Error('Cannot read ' + location.toLowerCase() + '.')
+    const stack = [tree]
+    while (stack.length) {
+      const node = stack.pop()
+      if (is(node, 'a:p')) {
+        const text = elements(node)
+          .map((run) =>
+            is(run, 'a:br') ? ' ' : is(run, 'a:r') || is(run, 'a:fld') ? elementText(run) : ''
+          )
+          .join('')
+        if (text) yield { text, location }
+      } else {
+        const children = elements(node)
+        for (let j = children.length - 1; j >= 0; j--) stack.push(children[j])
+      }
+    }
+    if (slide.notesPart) {
+      for (const text of notesText(pkg, i).split(/\r\n?|\n/))
+        if (text) yield { text, location: location + ' notes' }
+    }
+  }
+}
+
 export default function Slides({ file, toast }) {
   const port = useRef(null),
     editor = useRef(null),
@@ -254,6 +290,7 @@ export default function Slides({ file, toast }) {
           ? 'Saved'
           : 'New presentation'
   )
+  const [phrases, setPhrases] = useState(false)
   const [tools, setTools] = useState(false)
   const [rail, setRail] = useState(false)
   const [position, setPosition] = useState(''),
@@ -406,6 +443,7 @@ export default function Slides({ file, toast }) {
     if (result?.ok === false) toast(result.reason || 'This command is unavailable in the current view.')
   }
   const key = useEffectEvent((e) => {
+    if (phrases) return
     if (tools) {
       if (e.key === 'Escape') {
         e.preventDefault()
@@ -480,6 +518,12 @@ export default function Slides({ file, toast }) {
           onClick={() => action('duplicateSlide')}
           disabled={!position}
         />
+        <Button
+          label="AI phrases"
+          icon={ScanText}
+          onClick={() => setPhrases(true)}
+          disabled={!position}
+        />
         <Button tip="Find and replace (Ctrl+H)" icon={Search} onClick={() => port.current?.replace()} />
         <Button
           tip="Slide tools, transitions and charts"
@@ -551,6 +595,13 @@ export default function Slides({ file, toast }) {
           <CommandPort port={port} />
         </PptxEditor>
       </div>
+      {phrases && (
+        <PhraseReport
+          source="Slides and notes"
+          read={() => slidePassages(editor.current)}
+          close={() => setPhrases(false)}
+        />
+      )}
       {tools && <SlideTools editor={editor.current} close={() => setTools(false)} toast={toast} />}
       {help && (
         <div

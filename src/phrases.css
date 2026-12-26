@@ -1,0 +1,414 @@
+.status .phraseStat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  color: var(--accent);
+  background: var(--chip);
+  white-space: nowrap;
+  font-weight: 600;
+}
+.status .phraseStat:hover {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.phoneEditor .status .phraseStat {
+  order: -2;
+  min-height: 30px;
+}
+.phraseReport {
+  color: var(--fg);
+  background: var(--surface);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  margin: auto;
+  width: min(1090px, 94vw);
+  max-width: none;
+  max-height: min(88dvh, 840px);
+  box-shadow: 0 22px 70px #001a4540;
+  overflow: auto;
+  font:
+    14px/1.45 -apple-system,
+    'Segoe UI',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  --wash: color-mix(in srgb, var(--brand) 6%, var(--surface));
+}
+.phraseReport[open] {
+  display: flex;
+  flex-direction: column;
+}
+.phraseReport::backdrop {
+  background: #071e426b;
+}
+.phraseReport button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: inherit;
+  line-height: 1.35;
+}
+.phraseReport button:focus-visible {
+  outline-offset: -2px;
+}
+.phraseReport header {
+  padding: 22px 24px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.phraseReport h2 {
+  font-size: 23px;
+  line-height: 1.25;
+}
+.phraseReport small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.phraseReport header button {
+  margin-left: auto;
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+.phraseIcon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  background: var(--wash);
+  color: var(--accent);
+  border-radius: 13px;
+}
+.phraseIntro {
+  margin: 12px 24px 15px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.phraseControls {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  padding: 0 24px;
+}
+.phraseControls label,
+.phraseControls select,
+.phraseControls button {
+  min-height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 0 11px;
+  font-size: 13px;
+}
+.phraseControls label {
+  flex: 1 1 135px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  min-width: 0;
+}
+.phraseControls input {
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  outline: none;
+}
+.phraseControls label:focus-within {
+  outline: 2px solid var(--accent);
+}
+.phraseControls button.phraseCopy {
+  background: var(--brand);
+  color: white;
+  border-color: var(--brand);
+  font-weight: 600;
+}
+.phraseControls button.phraseCopy:hover {
+  background: #1849ad;
+}
+.phraseManual {
+  margin: 12px 24px;
+}
+.phraseManual textarea {
+  display: block;
+  width: 100%;
+}
+.phraseTotals {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 14px 24px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.phraseTotals strong {
+  color: var(--accent);
+  font-size: 15px;
+}
+.phraseTotals span {
+  border-left: 1px solid var(--line);
+  padding-left: 10px;
+}
+.phraseEmpty {
+  padding: 44px 24px;
+  background: var(--wash);
+  text-align: center;
+}
+.phraseGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  overflow: auto;
+  min-height: 125px;
+  overscroll-behavior: contain;
+  border-block: 1px solid var(--line);
+}
+.phraseColumn {
+  min-width: 0;
+  position: relative;
+}
+.phraseColumn + .phraseColumn {
+  border-left: 1px solid var(--line);
+}
+.phraseColumn:nth-child(5) {
+  grid-column: 1/-1;
+  border-left: 0;
+  border-top: 1px solid var(--line);
+}
+.phraseColumn h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--wash);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 11px 16px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--accent);
+  border-bottom: 1px solid var(--line);
+}
+.phraseColumn h3 span {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.phraseColumn ul,
+.phraseColumn li {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.phraseColumn:nth-child(5) ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.phraseColumn .phraseRow {
+  position: relative;
+  width: 100%;
+  min-height: 48px;
+  justify-content: space-between;
+  text-align: left;
+  padding: 10px 16px;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.phraseRow strong {
+  color: var(--accent);
+  font-weight: 650;
+}
+.phraseRow i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--accent);
+  opacity: 0.35;
+}
+.phraseReport button:hover:not(:disabled, .phraseCopy),
+.phraseRow[aria-pressed='true'] {
+  background: var(--wash);
+}
+.phraseReport .phraseRow[aria-pressed='true'] {
+  color: var(--accent);
+  box-shadow: inset 3px 0 var(--accent);
+  font-weight: 600;
+}
+.phraseNone {
+  padding: 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.phrasePreview {
+  background: var(--wash);
+  padding: 10px 24px 14px;
+  overflow-wrap: anywhere;
+}
+.phrasePager {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 13px;
+  margin-bottom: 6px;
+  color: var(--muted);
+}
+.phrasePager b {
+  margin-right: auto;
+  color: var(--fg);
+}
+.phrasePager button {
+  min-width: 30px;
+  min-height: 30px;
+  border-radius: 6px;
+}
+.phrasePager .phraseGo {
+  color: var(--accent);
+  font-weight: 600;
+  padding-inline: 5px;
+}
+.phraseReport mark {
+  color: #1b386c;
+  background: #ffdf85;
+  padding: 1px 2px;
+  border-radius: 3px;
+}
+.phraseReport footer {
+  color: var(--muted);
+  font-size: 12px;
+  padding: 12px 24px;
+}
+.phraseTabs {
+  display: none;
+}
+@media (max-width: 760px) {
+  .phraseReport {
+    width: calc(100vw - 16px);
+    max-height: calc(var(--screen, 100dvh) - 22px);
+    border-radius: 14px;
+  }
+  .phraseReport header {
+    padding: 14px 14px 0;
+    gap: 8px;
+  }
+  .phraseReport h2 {
+    font-size: 20px;
+  }
+  .phraseReport small {
+    font-size: 12px;
+  }
+  .phraseIcon {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+  .phraseIntro {
+    margin: 8px 14px 10px;
+    font-size: 12px;
+  }
+  .phraseControls,
+  .phraseTotals,
+  .phrasePreview,
+  .phraseReport footer {
+    padding-inline: 14px;
+  }
+  .phraseControls {
+    gap: 7px;
+  }
+  .phraseControls label {
+    flex-basis: 100%;
+    order: -1;
+  }
+  .phraseControls select,
+  .phraseControls button {
+    padding: 0 6px;
+    font-size: 13px;
+    flex: auto;
+  }
+  .phraseControls select {
+    max-width: 100%;
+  }
+  .phoneEditor .phraseControls select {
+    font-size: 14px;
+  }
+  .phraseTabs {
+    display: flex;
+    gap: 2px;
+    margin: 0 10px 9px;
+    padding: 3px;
+    border-radius: 9px;
+    background: var(--shade);
+  }
+  .phraseTabs button {
+    flex: 1;
+    font-size: 12px;
+    min-height: 33px;
+    border-radius: 7px;
+    line-height: 1.2;
+  }
+  .phraseTabs button[aria-pressed='true'] {
+    background: var(--surface);
+    box-shadow: 0 1px 4px #09275c25;
+    color: var(--accent);
+    font-weight: 650;
+  }
+  .phraseGrid {
+    display: block;
+    min-height: 108px;
+  }
+  .phraseColumn:not(.current) {
+    display: none;
+  }
+  .phraseColumn + .phraseColumn {
+    border: 0;
+  }
+  .phraseColumn:nth-child(5) ul {
+    display: block;
+  }
+  .phraseTotals {
+    gap: 7px;
+    padding-block: 10px;
+  }
+  .phrasePreview {
+    font-size: 13px;
+  }
+  .phrasePager {
+    gap: 2px;
+    font-size: 12px;
+  }
+  .phrasePager .phraseGo {
+    padding-inline: 2px;
+  }
+  .phraseReport footer {
+    padding-block: 9px;
+  }
+}
+@media (max-height: 530px) {
+  .phraseReport[open] {
+    display: block;
+    max-height: 94dvh;
+  }
+  .phraseGrid {
+    max-height: 54dvh;
+  }
+  .phraseIntro {
+    margin-block: 6px;
+  }
+  .phraseReport header {
+    padding-top: 10px;
+  }
+}
